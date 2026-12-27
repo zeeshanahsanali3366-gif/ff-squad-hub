@@ -979,7 +979,7 @@
         '            <span class="dot ' + (state.cloudActive ? 'dot-live' : 'dot-local') + '"></span>' +
                      (state.cloudConnecting ? 'CONNECTING...' : state.cloudActive ? 'LIVE ONLINE CLOUD' : 'LOCAL DEMO MODE') +
         '          </span>' +
-        '          <button type="button" class="btn btn-secondary btn-sm" data-act="open-cloud">' + ICONS.cloud + ' Cloud Setup</button>' +
+        (!state.cloudActive ? '          <button type="button" class="btn btn-secondary btn-sm" data-act="open-cloud">' + ICONS.cloud + ' Cloud Setup</button>' : '') +
         '        </div>' +
         '        <p class="muted" style="margin:0;font-size:13px;">Free Fire players ko add karo, custom room ka Room ID &amp; Password aik click mein sab ko bhejo, RSVP slots track karo aur Booyah leaderboard chalao!</p>' +
         '        <div class="grid grid-3">' +
@@ -999,18 +999,20 @@
         '    </div>' +
         (!isReg ? (
           '<form id="login-form" class="stack-sm">' +
-          '  <div><label class="label">Username ya Free Fire UID</label><input id="lu" class="input" required placeholder="e.g. admin ya 2491028374" /></div>' +
+          '  <div><label class="label">Username ya Free Fire UID</label><input id="lu" class="input" required placeholder="Apna username ya Free Fire UID likho" /></div>' +
           '  <div><label class="label">Password</label><input id="lp" type="password" class="input" required placeholder="Apna password likho" /></div>' +
           '  <div id="lerr" class="text-xs hidden" style="color:var(--error);"></div>' +
           '  <button type="submit" class="btn btn-primary btn-block">Login Karein</button>' +
           '</form>' +
-          '<div style="border-top:1px solid var(--border);padding-top:12px;" class="stack-sm">' +
-          '  <div class="text-xs muted bold">Quick Demo Login:</div>' +
-          '  <div class="grid grid-2 grid-2-sm-1">' +
-          '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_admin" style="justify-content:space-between;"><span>Admin (admin / admin123)</span><span class="badge badge-warning">BOSS</span></button>' +
-          '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_zain" style="justify-content:space-between;"><span>Player (zain / 123)</span><span class="badge badge-success">FF</span></button>' +
-          '  </div>' +
-          '</div>'
+          (!state.cloudActive ? (
+            '<div style="border-top:1px solid var(--border);padding-top:12px;" class="stack-sm">' +
+            '  <div class="text-xs muted bold">Quick Demo Login (Local Only):</div>' +
+            '  <div class="grid grid-2 grid-2-sm-1">' +
+            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_admin" style="justify-content:space-between;"><span>Demo Admin</span><span class="badge badge-warning">BOSS</span></button>' +
+            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_zain" style="justify-content:space-between;"><span>Demo Player</span><span class="badge badge-success">FF</span></button>' +
+            '  </div>' +
+            '</div>'
+          ) : '')
         ) : (
           '<form id="reg-form" class="stack-sm">' +
           '  <div class="grid grid-2 grid-2-sm-1">' +
@@ -1339,7 +1341,7 @@
         '    <div class="row" style="min-width:0;">' +
         '      <div class="logo-box">' + ICONS.flame + '</div>' +
         '      <div style="min-width:0;">' +
-        '        <div class="row"><strong class="truncate" style="font-size:15px;">' + esc(state.data.settings.guildName) + '</strong><span class="badge hide-sm ' + (state.cloudActive ? 'badge-success' : 'badge-warning') + '" style="cursor:pointer;" data-act="open-cloud"><span class="dot ' + (state.cloudActive ? 'dot-live' : 'dot-local') + '"></span>' + (state.cloudActive ? 'LIVE' : 'LOCAL') + '</span></div>' +
+        '        <div class="row"><strong class="truncate" style="font-size:15px;">' + esc(state.data.settings.guildName) + '</strong><span class="badge hide-sm ' + (state.cloudActive ? 'badge-success' : 'badge-warning') + '"' + (user.isAdmin ? ' style="cursor:pointer;" data-act="open-cloud"' : '') + '><span class="dot ' + (state.cloudActive ? 'dot-live' : 'dot-local') + '"></span>' + (state.cloudActive ? 'LIVE' : 'LOCAL') + '</span></div>' +
         '        <div class="text-xs muted truncate">' + esc(user.ign) + ' • ' + (user.isAdmin ? 'ADMIN' : esc(user.role)) + '</div>' +
         '      </div>' +
         '    </div>' +
@@ -1365,6 +1367,7 @@
       document.querySelectorAll('[data-act="auth-mode"]').forEach(b => b.onclick = () => { state.authMode = b.dataset.mode; render(); });
       document.querySelectorAll('[data-act="open-cloud"]').forEach(b => b.onclick = openCloudSetupModal);
       document.querySelectorAll('[data-act="quick-login"]').forEach(b => b.onclick = () => {
+        if (state.cloudActive) return;
         const u = playerById(b.dataset.id);
         if (!u) return;
         setSession(u.id);
@@ -1381,7 +1384,7 @@
         const found = state.data.players.find(p => p.username.toLowerCase() === uv || p.uid === uv);
         const err = document.getElementById('lerr');
         if (!found || !(await verifyPass(pv, found.passHash || found.password))) {
-          err.textContent = 'Galat username/UID ya password! (Admin: admin / admin123)';
+          err.textContent = 'Galat username/UID ya password!';
           err.classList.remove('hidden');
           return;
         }
