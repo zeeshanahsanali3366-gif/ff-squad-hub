@@ -1,23 +1,16 @@
 /**
- * FF Squad Hub — Cloud Sync Configuration
- *
- * Real multi-phone live login + alerts ke liye:
- * 1. https://console.firebase.google.com par FREE project banao
- * 2. Build -> Firestore Database -> Create Database (test mode se start kar sakte ho)
- * 3. Project Settings -> Your Apps -> Web (</>) -> firebaseConfig copy kar ke neeche paste karo
- *
- * Jab tak `projectId` khali hai, app automatically Local Demo Mode mein chalegi.
- * Admin app ke andar "Cloud Setup" button se bhi config paste kar sakta hai!
+ * FF Squad Hub — Cloud Sync Configuration (Firebase Live Connected)
  */
 window.FF_SQUAD_CONFIG = {
   guildName: "FF Legends PK",
   guildTag: "#FF-PK786",
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    apiKey: "AIzaSyDDyzPwdsPG03oQFAexyC-dXgl_p_xUxag",
+    authDomain: "ff-squad-9a990.firebaseapp.com",
+    projectId: "ff-squad-9a990",
+    storageBucket: "ff-squad-9a990.firebasestorage.app",
+    messagingSenderId: "871975713476",
+    appId: "1:871975713476:web:19b3bb6526d1bbe5552791",
+    measurementId: "G-T4R9B0PFFL"
   }
 };

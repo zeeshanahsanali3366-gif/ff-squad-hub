@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ff-squad-hub-v1';
+const CACHE_NAME = 'ff-squad-hub-v2';
 const ASSETS = [
   './',
   './index.html',
