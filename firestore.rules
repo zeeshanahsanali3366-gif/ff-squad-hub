@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Quick-start rules for private guild squad hub.
+    // Replace with Firebase Auth checks before opening publicly.
+    match /ff_config/{docId} {
+      allow read, write: if true;
+    }
+    match /ff_players/{docId} {
+      allow read, write: if true;
+    }
+    match /ff_broadcasts/{docId} {
+      allow read, write: if true;
+    }
+    match /ff_chat/{docId} {
+      allow read, write: if true;
+    }
+    match /ff_matches/{docId} {
+      allow read, write: if true;
+    }
+  }
+}
