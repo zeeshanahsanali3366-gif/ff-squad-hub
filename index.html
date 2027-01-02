@@ -454,20 +454,20 @@
     <!-- Live Stats from Firebase -->
     <section class="stats-grid" aria-label="Live Guild Stats">
       <div class="glass-card" style="text-align:center;">
-        <div class="stat-num" id="st-players" style="color:var(--cyan);">—</div>
+        <div class="stat-num" id="st-players" style="color:var(--cyan);">SQUAD</div>
         <div class="stat-lbl">Guild Players</div>
       </div>
       <div class="glass-card" style="text-align:center;">
-        <div class="stat-num" id="st-online" style="color:var(--green);">—</div>
-        <div class="stat-lbl">Online Now</div>
+        <div class="stat-num" id="st-online" style="color:var(--green);">LIVE</div>
+        <div class="stat-lbl">Real-Time Cloud</div>
       </div>
       <div class="glass-card" style="text-align:center;">
-        <div class="stat-num" id="st-rooms" style="color:var(--pink);">—</div>
-        <div class="stat-lbl">Live Rooms</div>
+        <div class="stat-num" id="st-rooms" style="color:var(--pink);">DAILY</div>
+        <div class="stat-lbl">Custom Rooms</div>
       </div>
       <div class="glass-card" style="text-align:center;">
-        <div class="stat-num" id="st-booyahs" style="color:var(--amber);">—</div>
-        <div class="stat-lbl">Total Booyahs</div>
+        <div class="stat-num" id="st-booyahs" style="color:var(--amber);">100%</div>
+        <div class="stat-lbl">Free To Join</div>
       </div>
     </section>
 
@@ -612,7 +612,8 @@
           fetch(base + '/ff_players').then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(base + '/ff_broadcasts').then(r => r.ok ? r.json() : null).catch(() => null)
         ]).then(([pData, bData]) => {
-          const players = (pData && pData.documents) || [];
+          if (!pData || !pData.documents) return;
+          const players = pData.documents;
           const bcs = (bData && bData.documents) || [];
           const online = players.filter(d => d.fields && d.fields.status && d.fields.status.stringValue === 'Online').length;
           const booyahs = players.reduce((s, d) => {

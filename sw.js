@@ -1,4 +1,4 @@
-const CACHE_NAME = 'black-mafia-neon-v6';
+const CACHE_NAME = 'black-mafia-neon-v7';
 const ASSETS = [
   './',
   './index.html',

@@ -1102,6 +1102,26 @@
       flex-shrink: 0;
     }
 
+
+    /* Firebase Auth Multi-Method Styles */
+    .btn-google {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), 0 0 14px rgba(255, 255, 255, 0.14);
+      font-weight: 800;
+    }
+    .btn-google:hover:not(:disabled) { background: #f3f4f6; transform: translateY(-1px); }
+    .auth-or {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.12em;
+    }
+    .auth-or::before, .auth-or::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+    #recaptcha-container { display: flex; justify-content: center; margin-top: 6px; }
+    .auth-tabs-3 button { font-size: 12px; padding: 8px 6px; }
+
     @media (prefers-reduced-motion: reduce) {
       .nb, .bm-ring, .bm-ring-outer, .bm-title, .fire-stripe { animation: none !important; }
     }
@@ -1447,6 +1467,12 @@
       chatReplyTo: null,
       emojiTrayOpen: false,
       reactOpenMsgId: null,
+      auth: null,
+      fbUser: null,
+      authLoading: false,
+      phoneConfirmResult: null,
+      phonePendingNumber: '',
+      recaptchaVerifier: null,
       data: seedData()
     };
 
@@ -1510,46 +1536,93 @@
       });
     }
 
-    async function initCloudIfConfigured() {
-      const fbCfg = getFirebaseConfig();
-      if (!fbCfg) {
-        loadLocalData();
-        render();
-        return;
-      }
-      state.cloudConnecting = true;
-      state.cloudError = '';
-      render();
-      try {
-        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
-        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
-        const app = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(fbCfg);
-        const db = window.firebase.firestore(app);
-        state.db = db;
-        state.cloudActive = true;
-        state.cloudConnecting = false;
+    function clearListeners() {
+      state.unsubs.forEach(u => { try { u(); } catch (e) {} });
+      state.unsubs = [];
+      state.initialBcLoaded = false;
+      state.seenBroadcastIds = new Set();
+    }
 
-        // Seed Admin & Guild config if Firestore is empty
+    async function ensureGuildListeners(fbUser) {
+      const db = state.db;
+      if (!db || !fbUser) return;
+      clearListeners();
+
+      // Ensure guild doc exists on very first authenticated launch
+      try {
         const gDoc = await db.collection('ff_config').doc('guild').get();
         if (!gDoc.exists) {
           const initial = seedData();
           await db.collection('ff_config').doc('guild').set(initial.settings);
-          const pSnap = await db.collection('ff_players').limit(1).get();
-          if (pSnap.empty) {
-            for (const p of initial.players.slice(0, 2)) {
-              await db.collection('ff_players').doc(p.id).set(p);
-            }
-          }
-          const bSnap = await db.collection('ff_broadcasts').limit(1).get();
-          if (bSnap.empty) {
-            await db.collection('ff_broadcasts').doc(initial.broadcasts[0].id).set(initial.broadcasts[0]);
-          }
+        }
+      } catch (e) {}
+
+      // Match or create player profile for this Firebase Auth user
+      try {
+        const pSnap = await db.collection('ff_players').get();
+        const allPlayers = pSnap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        state.data.players = allPlayers;
+
+        let matched = allPlayers.find(p => p.authUid === fbUser.uid);
+        if (!matched && fbUser.email) {
+          const em = fbUser.email.toLowerCase();
+          matched = allPlayers.find(p => (p.email || '').toLowerCase() === em);
+        }
+        if (!matched && fbUser.phoneNumber) {
+          matched = allPlayers.find(p => p.phone === fbUser.phoneNumber);
         }
 
-        // Realtime Listeners
-        state.unsubs.forEach(u => { try { u(); } catch (e) {} });
-        state.unsubs = [];
+        let isNewPlayer = false;
+        if (!matched) {
+          const displayName = fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : '') || (fbUser.phoneNumber ? 'Player_' + fbUser.phoneNumber.slice(-4) : 'BM_Player');
+          const safeIgn = displayName.slice(0, 18);
+          const safeUser = (fbUser.email ? fbUser.email.split('@')[0] : (fbUser.phoneNumber || fbUser.uid.slice(0, 8))).toLowerCase().replace(/[^a-z0-9_]/g, '');
+          // First ever player when no adminAuthUid exists automatically becomes Guild Admin
+          let makeAdmin = false;
+          try {
+            const gCheck = await db.collection('ff_config').doc('guild').get();
+            const gData = gCheck.exists ? gCheck.data() : {};
+            if (!gData.adminAuthUid) {
+              makeAdmin = true;
+              await db.collection('ff_config').doc('guild').set({ adminAuthUid: fbUser.uid }, { merge: true });
+            }
+          } catch (e) {}
+          matched = {
+            id: 'u_' + fbUser.uid,
+            authUid: fbUser.uid,
+            email: fbUser.email || '',
+            phone: fbUser.phoneNumber || '',
+            username: safeUser || 'player',
+            isAdmin: makeAdmin,
+            name: displayName,
+            ign: safeIgn,
+            uid: 'Pending',
+            role: makeAdmin ? 'IGL' : 'Rusher',
+            rank: makeAdmin ? 'Leader' : 'Member',
+            device: 'Mobile (6GB)',
+            level: 50,
+            status: 'Online',
+            booyahs: 0,
+            kills: 0,
+            matches: 0,
+            photoUrl: fbUser.photoURL || '',
+            notes: '',
+            lastReadAt: new Date(Date.now() - 86400000).toISOString()
+          };
+          await db.collection('ff_players').doc(matched.id).set(matched, { merge: true });
+          state.data.players.push(matched);
+          isNewPlayer = true;
+        } else if (!matched.authUid || (fbUser.photoURL && !matched.photoUrl)) {
+          const patch = { authUid: fbUser.uid, status: 'Online' };
+          if (fbUser.email && !matched.email) patch.email = fbUser.email;
+          if (fbUser.phoneNumber && !matched.phone) patch.phone = fbUser.phoneNumber;
+          if (fbUser.photoURL && !matched.photoUrl) patch.photoUrl = fbUser.photoURL;
+          Object.assign(matched, patch);
+          await db.collection('ff_players').doc(matched.id).set(patch, { merge: true });
+        }
+        setSession(matched.id);
 
+        // Subscribe to real-time updates
         state.unsubs.push(db.collection('ff_config').doc('guild').onSnapshot(doc => {
           if (doc.exists) {
             const incoming = doc.data();
@@ -1558,13 +1631,13 @@
             state.data.settings = Object.assign(state.data.settings, incoming);
             render();
           }
-        }));
+        }, () => {}));
 
         state.unsubs.push(db.collection('ff_players').onSnapshot(snap => {
           state.data.players = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           if (!state.selectedTeamIds.length) state.selectedTeamIds = state.data.players.slice(0, 8).map(p => p.id);
           render();
-        }));
+        }, () => {}));
 
         state.unsubs.push(db.collection('ff_broadcasts').orderBy('createdAt', 'desc').onSnapshot(snap => {
           const list = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
@@ -1581,25 +1654,79 @@
           state.initialBcLoaded = true;
           state.data.broadcasts = list;
           render();
-        }));
+        }, () => {}));
 
         state.unsubs.push(db.collection('ff_chat').orderBy('createdAt', 'asc').limitToLast(100).onSnapshot(snap => {
           state.data.chat = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           render();
-        }));
+        }, () => {}));
 
         state.unsubs.push(db.collection('ff_matches').orderBy('createdAt', 'desc').onSnapshot(snap => {
           state.data.matchHistory = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
           render();
-        }));
+        }, () => {}));
 
-        showToast('Live Cloud Connected! Sab phones real-time sync hain.', 'success');
+        render();
+        if (isNewPlayer || matched.uid === 'Pending') {
+          showToast(matched.isAdmin ? 'Welcome Boss! Apna Free Fire profile complete karo.' : 'Welcome to Black Mafia! Apna IGN & UID daal do.', 'success');
+          setTimeout(() => openPlayerForm(matched.id), 250);
+        } else {
+          showToast('Live Cloud Connected! Welcome ' + matched.ign, 'success');
+        }
+      } catch (err) {
+        showToast('Database read error: ' + (err && err.message ? err.message : 'Check Firestore Rules'), 'error');
+        render();
+      }
+    }
+
+    async function initCloudIfConfigured() {
+      const fbCfg = getFirebaseConfig();
+      if (!fbCfg) {
+        loadLocalData();
+        render();
+        return;
+      }
+      state.cloudConnecting = true;
+      state.cloudError = '';
+      render();
+      try {
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js');
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+        const app = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(fbCfg);
+        state.db = window.firebase.firestore(app);
+        state.auth = window.firebase.auth(app);
+        state.cloudActive = true;
+        state.cloudConnecting = false;
+
+        // Handle redirect sign-in result (mobile browsers)
+        try { await state.auth.getRedirectResult(); } catch (e) {}
+
+        state.auth.onAuthStateChanged(async (fbUser) => {
+          state.fbUser = fbUser;
+          if (fbUser) {
+            await ensureGuildListeners(fbUser);
+          } else {
+            clearListeners();
+            setSession(null);
+            // Fetch public guild name only if permitted (won't block login UI)
+            try {
+              const gDoc = await state.db.collection('ff_config').doc('guild').get();
+              if (gDoc.exists) {
+                const inc = gDoc.data();
+                if (inc.guildName === 'FF Legends PK') inc.guildName = 'Black Mafia';
+                state.data.settings = Object.assign(state.data.settings, inc);
+              }
+            } catch (e) {}
+            render();
+          }
+        });
       } catch (err) {
         state.cloudActive = false;
         state.cloudConnecting = false;
         state.cloudError = err && err.message ? err.message : 'Firebase connection failed';
         loadLocalData();
-        showToast('Cloud connect nahi hua — Local mode active: ' + state.cloudError, 'warning');
+        showToast('Cloud connect nahi hua — Local mode active', 'warning');
         render();
       }
     }
@@ -1833,12 +1960,70 @@
     // RENDER: AUTH
     // ============================================================
     function renderAuth() {
-      const isReg = state.authMode === 'register';
+      const mode = state.authMode || 'email'; // email | phone | register
       const onlineN = state.data.players.filter(p => p.status === 'Online').length;
       const roomsN = state.data.broadcasts.filter(b => b.type === 'CUSTOM ROOM').length;
+      const googleIcon = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.82-.07-1.64-.22-2.44H12v4.62h6.45c-.27 1.49-1.12 2.75-2.38 3.6v2.98h3.85c2.25-2.07 3.57-5.13 3.57-8.76z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.85-2.98c-1.07.72-2.44 1.15-4.08 1.15-3.13 0-5.78-2.11-6.73-4.96H1.29v3.08A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.3a7.17 7.17 0 0 1 0-4.6V6.62H1.29a12 12 0 0 0 0 10.76l3.98-3.08z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.98 3.08C6.22 6.86 8.87 4.75 12 4.75z"/></svg>';
+
+      let formHtml = '';
+      if (mode === 'phone') {
+        formHtml = (
+          '<form id="phone-send-form" class="stack-sm ' + (state.phoneConfirmResult ? 'hidden' : '') + '">' +
+          '  <div><label class="label">Phone Number (Country Code ke saath)</label><input id="ph-num" class="input mono" type="tel" required value="' + esc(state.phonePendingNumber || '+92') + '" placeholder="+923001234567" /></div>' +
+          '  <div class="text-xs muted">Pakistan ke liye <span class="mono">+92</span> ke baad bina 0 ke number likho (e.g. <span class="mono">+923001234567</span>). Free plan: 10 SMS/day.</div>' +
+          '  <div id="recaptcha-container"></div>' +
+          '  <div id="ph-err" class="text-xs hidden" style="color:var(--error);"></div>' +
+          '  <button type="submit" class="btn btn-primary btn-block" ' + (state.authLoading ? 'disabled' : '') + '>' + (state.authLoading ? 'Sending OTP...' : '📲 Send OTP Code') + '</button>' +
+          '</form>' +
+          '<form id="phone-verify-form" class="stack-sm ' + (state.phoneConfirmResult ? '' : 'hidden') + '">' +
+          '  <div class="sub-box text-xs">OTP bhej diya gaya hai: <strong class="mono">' + esc(state.phonePendingNumber) + '</strong></div>' +
+          '  <div><label class="label">6-Digit OTP Code</label><input id="ph-otp" class="input mono" inputmode="numeric" maxlength="6" required placeholder="123456" style="font-size:18px;letter-spacing:0.25em;text-align:center;" /></div>' +
+          '  <div id="ph-verr" class="text-xs hidden" style="color:var(--error);"></div>' +
+          '  <button type="submit" class="btn btn-primary btn-block" ' + (state.authLoading ? 'disabled' : '') + '>' + (state.authLoading ? 'Verifying...' : '✅ Verify &amp; Login') + '</button>' +
+          '  <button type="button" class="btn btn-secondary btn-sm" data-act="ph-reset">← Change Number</button>' +
+          '</form>'
+        );
+      } else if (mode === 'register') {
+        formHtml = (
+          '<form id="reg-form" class="stack-sm">' +
+          '  <div class="grid grid-2 grid-2-sm-1">' +
+          '    <div><label class="label">Real Name *</label><input id="rn" class="input" required placeholder="Ali Hassan" /></div>' +
+          '    <div><label class="label">Free Fire IGN *</label><input id="ri" class="input" required placeholder="Ali_OP" /></div>' +
+          '    <div><label class="label">Free Fire UID *</label><input id="ruid" class="input mono" required placeholder="9283746510" /></div>' +
+          '    <div><label class="label">Role</label><select id="rr" class="select"><option>Rusher</option><option>Sniper</option><option>IGL</option><option>Support</option><option>All-Rounder</option></select></div>' +
+          '  </div>' +
+          '  <div><label class="label">Email *</label><input id="remail" type="email" class="input" required placeholder="ali@gmail.com" /></div>' +
+          '  <div class="grid grid-2 grid-2-sm-1">' +
+          '    <div><label class="label">Device</label><select id="rd" class="select"><option>Mobile (4GB)</option><option selected>Mobile (6GB)</option><option>Mobile (8GB)</option><option>PC Emulator</option></select></div>' +
+          '    <div><label class="label">Password (min 6) *</label><input id="rp" type="password" class="input" required placeholder="Min 6 characters" /></div>' +
+          '  </div>' +
+          '  <div id="rerr" class="text-xs hidden" style="color:var(--error);"></div>' +
+          '  <button type="submit" class="btn btn-primary btn-block" ' + (state.authLoading ? 'disabled' : '') + '>' + (state.authLoading ? 'Creating...' : 'Account Banao &amp; Join Karein') + '</button>' +
+          '</form>'
+        );
+      } else {
+        formHtml = (
+          '<form id="login-form" class="stack-sm">' +
+          '  <div><label class="label">' + (state.cloudActive ? 'Email Address' : 'Username ya Free Fire UID') + '</label><input id="lu" class="input" required placeholder="' + (state.cloudActive ? 'apna@gmail.com' : 'Apna username ya UID') + '" /></div>' +
+          '  <div><label class="label">Password</label><input id="lp" type="password" class="input" required placeholder="Apna password likho" /></div>' +
+          '  <div id="lerr" class="text-xs hidden" style="color:var(--error);"></div>' +
+          '  <button type="submit" class="btn btn-primary btn-block" ' + (state.authLoading ? 'disabled' : '') + '>' + (state.authLoading ? 'Logging in...' : 'Login Karein') + '</button>' +
+          (state.cloudActive ? '  <button type="button" class="btn btn-secondary btn-sm" data-act="forgot-pass">Forgot Password?</button>' : '') +
+          '</form>' +
+          (!state.cloudActive ? (
+            '<div style="border-top:1px solid var(--border);padding-top:12px;" class="stack-sm">' +
+            '  <div class="text-xs muted bold">Quick Demo Login (Local Only):</div>' +
+            '  <div class="grid grid-2 grid-2-sm-1">' +
+            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_admin">Demo Admin</button>' +
+            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_zain">Demo Player</button>' +
+            '  </div>' +
+            '</div>'
+          ) : '')
+        );
+      }
 
       return (
-        '<div class="auth-shell"><div class="container" style="max-width:920px;"><div class="auth-grid">' +
+        '<div class="auth-shell"><div class="container" style="max-width:940px;"><div class="auth-grid">' +
         '  <div class="card">' +
         '    <div class="fire-stripe"></div>' +
         '    <div class="card-pad stack" style="justify-content:space-between;height:calc(100% - 4px);">' +
@@ -1853,11 +2038,11 @@
         '        <div class="row-wrap">' +
         '          <span class="badge ' + (state.cloudActive ? 'badge-success' : 'badge-warning') + '">' +
         '            <span class="dot ' + (state.cloudActive ? 'dot-live' : 'dot-local') + '"></span>' +
-                     (state.cloudConnecting ? 'CONNECTING...' : state.cloudActive ? 'LIVE ONLINE CLOUD' : 'LOCAL DEMO MODE') +
+                     (state.cloudConnecting ? 'CONNECTING...' : state.cloudActive ? 'SECURED • FIREBASE AUTH' : 'LOCAL DEMO MODE') +
         '          </span>' +
         (!state.cloudActive ? '          <button type="button" class="btn btn-secondary btn-sm" data-act="open-cloud">' + ICONS.cloud + ' Cloud Setup</button>' : '') +
         '        </div>' +
-        '        <p class="muted" style="margin:0;font-size:13px;">Free Fire players ko add karo, custom room ka Room ID &amp; Password aik click mein sab ko bhejo, RSVP slots track karo aur Booyah leaderboard chalao!</p>' +
+        '        <p class="muted" style="margin:0;font-size:13px;">Apne <strong>Google Account</strong>, <strong>Phone OTP</strong>, ya <strong>Email</strong> se securely login karo — real-time Custom Room alerts, WhatsApp-style Squad Chat aur Leaderboard!</p>' +
         '        <div class="grid grid-3">' +
         '          <div class="sub-box"><div class="kpi-val" style="font-size:20px;">' + state.data.players.length + '</div><div class="text-xs muted">Players</div></div>' +
         '          <div class="sub-box"><div class="kpi-val" style="font-size:20px;color:var(--success);">' + onlineN + '</div><div class="text-xs muted">Online</div></div>' +
@@ -1869,41 +2054,16 @@
         '  </div>' +
 
         '  <div class="card card-pad stack">' +
-        '    <div class="seg-tabs">' +
-        '      <button type="button" class="' + (!isReg ? 'active' : '') + '" data-act="auth-mode" data-mode="login">Login</button>' +
-        '      <button type="button" class="' + (isReg ? 'active' : '') + '" data-act="auth-mode" data-mode="register">New Player Sign Up</button>' +
+        (state.cloudActive ? (
+          '<button type="button" class="btn btn-google btn-block" data-act="google-login" ' + (state.authLoading ? 'disabled' : '') + '>' + googleIcon + ' Continue with Google</button>' +
+          '<div class="auth-or">ya phir</div>'
+        ) : '') +
+        '    <div class="seg-tabs auth-tabs-3">' +
+        '      <button type="button" class="' + ((mode === 'email' || mode === 'login') ? 'active' : '') + '" data-act="auth-mode" data-mode="email">✉️ Email</button>' +
+        (state.cloudActive ? '      <button type="button" class="' + (mode === 'phone' ? 'active' : '') + '" data-act="auth-mode" data-mode="phone">📱 Phone OTP</button>' : '') +
+        '      <button type="button" class="' + (mode === 'register' ? 'active' : '') + '" data-act="auth-mode" data-mode="register">✨ Sign Up</button>' +
         '    </div>' +
-        (!isReg ? (
-          '<form id="login-form" class="stack-sm">' +
-          '  <div><label class="label">Username ya Free Fire UID</label><input id="lu" class="input" required placeholder="Apna username ya Free Fire UID likho" /></div>' +
-          '  <div><label class="label">Password</label><input id="lp" type="password" class="input" required placeholder="Apna password likho" /></div>' +
-          '  <div id="lerr" class="text-xs hidden" style="color:var(--error);"></div>' +
-          '  <button type="submit" class="btn btn-primary btn-block">Login Karein</button>' +
-          '</form>' +
-          (!state.cloudActive ? (
-            '<div style="border-top:1px solid var(--border);padding-top:12px;" class="stack-sm">' +
-            '  <div class="text-xs muted bold">Quick Demo Login (Local Only):</div>' +
-            '  <div class="grid grid-2 grid-2-sm-1">' +
-            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_admin" style="justify-content:space-between;"><span>Demo Admin</span><span class="badge badge-warning">BOSS</span></button>' +
-            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_zain" style="justify-content:space-between;"><span>Demo Player</span><span class="badge badge-success">FF</span></button>' +
-            '  </div>' +
-            '</div>'
-          ) : '')
-        ) : (
-          '<form id="reg-form" class="stack-sm">' +
-          '  <div class="grid grid-2 grid-2-sm-1">' +
-          '    <div><label class="label">Real Name *</label><input id="rn" class="input" required placeholder="Ali Hassan" /></div>' +
-          '    <div><label class="label">Free Fire IGN *</label><input id="ri" class="input" required placeholder="Ali_OP" /></div>' +
-          '    <div><label class="label">Free Fire UID *</label><input id="ruid" class="input mono" required placeholder="9283746510" /></div>' +
-          '    <div><label class="label">Username *</label><input id="ru" class="input" required placeholder="aliff" /></div>' +
-          '    <div><label class="label">Role</label><select id="rr" class="select"><option>Rusher</option><option>Sniper</option><option>IGL</option><option>Support</option><option>All-Rounder</option></select></div>' +
-          '    <div><label class="label">Device</label><select id="rd" class="select"><option>Mobile (4GB)</option><option selected>Mobile (6GB)</option><option>Mobile (8GB)</option><option>PC Emulator</option></select></div>' +
-          '  </div>' +
-          '  <div><label class="label">Password *</label><input id="rp" type="password" class="input" required placeholder="Min 3 characters" /></div>' +
-          '  <div id="rerr" class="text-xs hidden" style="color:var(--error);"></div>' +
-          '  <button type="submit" class="btn btn-primary btn-block">Account Banao &amp; Join Karein</button>' +
-          '</form>'
-        )) +
+             formHtml +
         '  </div>' +
         '</div></div></div>'
       );
@@ -2317,8 +2477,25 @@
     // ============================================================
     // EVENTS
     // ============================================================
+    function friendlyAuthError(err) {
+      const code = (err && err.code) || '';
+      if (code === 'auth/unauthorized-domain') return 'Firebase → Authentication → Settings → Authorized domains mein "zeeshanahsanali3366-gif.github.io" add karo!';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') return 'Galat email ya password!';
+      if (code === 'auth/email-already-in-use') return 'Yeh email pehle se registered hai — Login tab se login karo!';
+      if (code === 'auth/weak-password') return 'Password kam az kam 6 characters ka hona chahiye!';
+      if (code === 'auth/invalid-phone-number') return 'Sahi phone number likho (e.g. +923001234567)';
+      if (code === 'auth/invalid-verification-code') return 'Galat OTP code! Dobara check karo.';
+      if (code === 'auth/quota-exceeded') return 'Aaj ki 10 free SMS limit poori ho gayi — Google ya Email se login karo!';
+      if (code === 'auth/popup-closed-by-user') return 'Google login window band ho gayi.';
+      return (err && err.message) ? err.message : 'Login error, dobara try karo.';
+    }
+
     function bindAuth() {
-      document.querySelectorAll('[data-act="auth-mode"]').forEach(b => b.onclick = () => { state.authMode = b.dataset.mode; render(); });
+      document.querySelectorAll('[data-act="auth-mode"]').forEach(b => b.onclick = () => {
+        state.authMode = b.dataset.mode;
+        state.phoneConfirmResult = null;
+        render();
+      });
       document.querySelectorAll('[data-act="open-cloud"]').forEach(b => b.onclick = openCloudSetupModal);
       document.querySelectorAll('[data-act="quick-login"]').forEach(b => b.onclick = () => {
         if (state.cloudActive) return;
@@ -2330,13 +2507,119 @@
         render();
       });
 
+      // Google Login
+      document.querySelectorAll('[data-act="google-login"]').forEach(b => b.onclick = async () => {
+        if (!state.auth) return;
+        state.authLoading = true; render();
+        try {
+          const provider = new window.firebase.auth.GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: 'select_account' });
+          await state.auth.signInWithPopup(provider);
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            try {
+              const provider = new window.firebase.auth.GoogleAuthProvider();
+              await state.auth.signInWithRedirect(provider);
+              return;
+            } catch (err2) {
+              showToast(friendlyAuthError(err2), 'error');
+            }
+          } else {
+            showToast(friendlyAuthError(err), 'error');
+          }
+        } finally {
+          state.authLoading = false; render();
+        }
+      });
+
+      // Forgot Password
+      document.querySelectorAll('[data-act="forgot-pass"]').forEach(b => b.onclick = async () => {
+        if (!state.auth) return;
+        const em = (document.getElementById('lu') && document.getElementById('lu').value.trim()) || '';
+        if (!em || !em.includes('@')) {
+          showToast('Pehle Email box mein apna email likho!', 'warning');
+          return;
+        }
+        try {
+          await state.auth.sendPasswordResetEmail(em);
+          showToast('Password reset link email par bhej diya!', 'success');
+        } catch (err) {
+          showToast(friendlyAuthError(err), 'error');
+        }
+      });
+
+      // Reset Phone Number
+      document.querySelectorAll('[data-act="ph-reset"]').forEach(b => b.onclick = () => {
+        state.phoneConfirmResult = null;
+        render();
+      });
+
+      // Phone OTP: Send
+      const psf = document.getElementById('phone-send-form');
+      if (psf) psf.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!state.auth) return;
+        const errEl = document.getElementById('ph-err');
+        const phone = document.getElementById('ph-num').value.trim().replace(/\s+/g, '');
+        if (!phone.startsWith('+') || phone.length < 10) {
+          errEl.textContent = 'Country code ke saath number likho (e.g. +923001234567)';
+          errEl.classList.remove('hidden'); return;
+        }
+        state.phonePendingNumber = phone;
+        state.authLoading = true; errEl.classList.add('hidden');
+        try {
+          if (state.recaptchaVerifier) { try { state.recaptchaVerifier.clear(); } catch (x) {} }
+          state.recaptchaVerifier = new window.firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'normal' });
+          state.phoneConfirmResult = await state.auth.signInWithPhoneNumber(phone, state.recaptchaVerifier);
+          showToast('OTP bhej diya! SMS check karo.', 'success');
+        } catch (err) {
+          errEl.textContent = friendlyAuthError(err);
+          errEl.classList.remove('hidden');
+        } finally {
+          state.authLoading = false;
+          if (state.phoneConfirmResult) render();
+        }
+      };
+
+      // Phone OTP: Verify
+      const pvf = document.getElementById('phone-verify-form');
+      if (pvf) pvf.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!state.phoneConfirmResult) return;
+        const code = document.getElementById('ph-otp').value.trim();
+        const errEl = document.getElementById('ph-verr');
+        state.authLoading = true; errEl.classList.add('hidden');
+        try {
+          await state.phoneConfirmResult.confirm(code);
+          state.phoneConfirmResult = null;
+        } catch (err) {
+          errEl.textContent = friendlyAuthError(err);
+          errEl.classList.remove('hidden');
+        } finally {
+          state.authLoading = false;
+        }
+      };
+
+      // Email / Password Login
       const lf = document.getElementById('login-form');
       if (lf) lf.onsubmit = async (e) => {
         e.preventDefault();
-        const uv = document.getElementById('lu').value.trim().toLowerCase();
+        const uv = document.getElementById('lu').value.trim();
         const pv = document.getElementById('lp').value;
-        const found = state.data.players.find(p => p.username.toLowerCase() === uv || p.uid === uv);
         const err = document.getElementById('lerr');
+        if (state.cloudActive && state.auth) {
+          state.authLoading = true; err.classList.add('hidden');
+          try {
+            await state.auth.signInWithEmailAndPassword(uv, pv);
+          } catch (ex) {
+            err.textContent = friendlyAuthError(ex);
+            err.classList.remove('hidden');
+          } finally {
+            state.authLoading = false;
+          }
+          return;
+        }
+        const found = state.data.players.find(p => p.username.toLowerCase() === uv.toLowerCase() || p.uid === uv);
         if (!found || !(await verifyPass(pv, found.passHash || found.password))) {
           err.textContent = 'Galat username/UID ya password!';
           err.classList.remove('hidden');
@@ -2348,23 +2631,60 @@
         render();
       };
 
+      // Sign Up (Real Firebase Email/Password + Profile)
       const rf = document.getElementById('reg-form');
       if (rf) rf.onsubmit = async (e) => {
         e.preventDefault();
-        const username = document.getElementById('ru').value.trim().toLowerCase();
+        const name = document.getElementById('rn').value.trim();
+        const ign = document.getElementById('ri').value.trim();
         const uid = document.getElementById('ruid').value.trim();
+        const role = document.getElementById('rr').value;
+        const device = document.getElementById('rd').value;
+        const email = document.getElementById('remail').value.trim().toLowerCase();
         const pass = document.getElementById('rp').value;
         const err = document.getElementById('rerr');
-        if (pass.length < 3) { err.textContent = 'Password min 3 chars.'; err.classList.remove('hidden'); return; }
-        if (state.data.players.some(p => p.username.toLowerCase() === username || p.uid === uid)) {
-          err.textContent = 'Username ya UID pehle se registered hai!'; err.classList.remove('hidden'); return;
+        if (pass.length < 6) { err.textContent = 'Password kam az kam 6 characters ka hona chahiye!'; err.classList.remove('hidden'); return; }
+
+        if (state.cloudActive && state.auth) {
+          state.authLoading = true; err.classList.add('hidden');
+          try {
+            const cred = await state.auth.createUserWithEmailAndPassword(email, pass);
+            const fbUser = cred.user;
+            try { await fbUser.updateProfile({ displayName: ign }); } catch (x) {}
+            const gDoc = await state.db.collection('ff_config').doc('guild').get();
+            const gData = gDoc.exists ? gDoc.data() : {};
+            let makeAdmin = false;
+            if (!gData.adminAuthUid) {
+              makeAdmin = true;
+              await state.db.collection('ff_config').doc('guild').set({ adminAuthUid: fbUser.uid }, { merge: true });
+            }
+            const np = {
+              id: 'u_' + fbUser.uid,
+              authUid: fbUser.uid,
+              email,
+              phone: '',
+              username: email.split('@')[0].replace(/[^a-z0-9_]/g, ''),
+              isAdmin: makeAdmin,
+              name, ign, uid, role, device,
+              rank: makeAdmin ? 'Leader' : 'Member',
+              level: 1, status: 'Online', booyahs: 0, kills: 0, matches: 0,
+              photoUrl: '', notes: '',
+              lastReadAt: new Date(Date.now() - 86400000).toISOString()
+            };
+            await state.db.collection('ff_players').doc(np.id).set(np, { merge: true });
+          } catch (ex) {
+            err.textContent = friendlyAuthError(ex);
+            err.classList.remove('hidden');
+          } finally {
+            state.authLoading = false;
+          }
+          return;
         }
+
         const np = {
-          id: genId('p'), username, passHash: await hashPass(pass), isAdmin: false,
-          name: document.getElementById('rn').value.trim(), ign: document.getElementById('ri').value.trim(),
-          uid, role: document.getElementById('rr').value, device: document.getElementById('rd').value,
-          rank: 'Member', level: 1, status: 'Online', booyahs: 0, kills: 0, matches: 0, notes: '',
-          lastReadAt: new Date(Date.now() - 86400000).toISOString()
+          id: genId('p'), username: email.split('@')[0], email, passHash: await hashPass(pass), isAdmin: false,
+          name, ign, uid, role, device, rank: 'Member', level: 1, status: 'Online',
+          booyahs: 0, kills: 0, matches: 0, notes: '', lastReadAt: new Date(Date.now() - 86400000).toISOString()
         };
         await dbSavePlayer(np);
         setSession(np.id);
@@ -2512,7 +2832,13 @@
             try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
             render();
           } else if (a === 'tog-sound') { state.soundEnabled = !state.soundEnabled; showToast('Sound ' + (state.soundEnabled ? 'ON' : 'OFF'), 'info'); render(); }
-          else if (a === 'logout') { setSession(null); render(); }
+          else if (a === 'logout') {
+            clearListeners();
+            setSession(null);
+            if (state.auth && state.fbUser) { try { await state.auth.signOut(); } catch (e) {} }
+            state.fbUser = null;
+            render();
+          }
           else if (a === 'open-cloud') openCloudSetupModal();
           else if (a === 'install-pwa' && state.installPrompt) { state.installPrompt.prompt(); state.installPrompt = null; render(); }
           else if (a === 'copy-val') copyText(el.dataset.val, el.dataset.lbl);
