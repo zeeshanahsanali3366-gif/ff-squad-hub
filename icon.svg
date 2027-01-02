@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#141824"/>
-      <stop offset="100%" stop-color="#0b0d14"/>
+      <stop offset="0%" stop-color="#141418"/>
+      <stop offset="100%" stop-color="#070709"/>
     </linearGradient>
-    <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="ember" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#ffb020"/>
-      <stop offset="55%" stop-color="#ff5a1f"/>
-      <stop offset="100%" stop-color="#d92d20"/>
+      <stop offset="50%" stop-color="#ff5a1f"/>
+      <stop offset="100%" stop-color="#dc2626"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="url(#fire)" stroke-width="10" opacity="0.45"/>
-  <path d="M262 84c12 46 66 86 84 146 18 58 2 132-44 170-22 18-48 28-76 28-64 0-114-48-114-112 0-48 26-90 56-120-2 30 12 48 28 56-4-48 16-114 66-168z" fill="url(#fire)"/>
-  <path d="M254 218c10 26 36 48 44 82 6 28-8 66-42 74-30 8-60-14-64-46-4-28 12-54 32-72 2 16 10 24 20 26-4-22 0-46 10-64z" fill="#fff3c4" opacity="0.92"/>
-  <text x="256" y="472" text-anchor="middle" font-family="system-ui, sans-serif" font-size="42" font-weight="800" fill="#ffb020" letter-spacing="4">SQUAD</text>
+  <path d="M256 54 L418 118 L404 282 C394 366 334 426 256 458 C178 426 118 366 108 282 L94 118 Z" fill="#101015" stroke="url(#ember)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 84 L388 136 L376 276 C368 344 318 394 256 422 C194 394 144 344 136 276 L124 136 Z" fill="none" stroke="rgba(255,90,31,0.35)" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Crown -->
+  <path d="M188 176 L208 136 L236 164 L256 124 L276 164 L304 136 L324 176 Z" fill="url(#ember)"/>
+  <!-- BM Monogram -->
+  <text x="256" y="302" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="136" font-weight="900" fill="#f8fafc" letter-spacing="-4">BM</text>
+  <rect x="176" y="324" width="160" height="8" rx="4" fill="url(#ember)"/>
+  <text x="256" y="366" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="28" font-weight="800" fill="#ffb020" letter-spacing="6">MAFIA</text>
 </svg>

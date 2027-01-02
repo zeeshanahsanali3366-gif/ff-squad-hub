@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Black Mafia Official Free Fire Guild App — Manage squad members, login system, live custom room broadcast alerts, RSVP slots, chat, leaderboard, and 4v4 balanced team generator. Created by Zeeshan &amp; Danyal." />
+  <meta name="theme-color" content="#00f5ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/jpeg" href="./black-mafia-logo.jpg" />
+  <link rel="apple-touch-icon" href="./black-mafia-logo.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Black Mafia — Official Free Fire Guild App</title>
+  <style>
+    /* ============================================================
+       BUBBLE NEON DESIGN SYSTEM — BLACK MAFIA EDITION
+       ============================================================ */
+    :root {
+      --bg: #05060f;
+      --content: rgba(18, 22, 48, 0.72);
+      --card: rgba(14, 18, 38, 0.68);
+      --border: rgba(0, 245, 255, 0.24);
+      --border-pink: rgba(255, 46, 151, 0.3);
+      --fg: #f1f5ff;
+      --muted: #9db0d4;
+      --primary: #00e5ff;
+      --primary-2: #ff2e97;
+      --primary-3: #ff7a00;
+      --primary-hover: #38f2ff;
+      --primary-fg: #04101a;
+      --success: #00ff9d;
+      --warning: #ffb800;
+      --error: #ff3b6b;
+      --info: #38d6ff;
+      --glow-cyan: 0 0 22px rgba(0, 229, 255, 0.22);
+      --glow-pink: 0 0 24px rgba(255, 46, 151, 0.22);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --radius: 26px;
+      --chart-1: #00e5ff;
+      --chart-2: #ff2e97;
+      --chart-3: #00ff9d;
+      --chart-4: #ffb800;
+      --chart-5: #a855f7;
+      --chart-6: #ff6a00;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef4ff;
+      --content: rgba(255, 255, 255, 0.85);
+      --card: rgba(255, 255, 255, 0.78);
+      --border: rgba(0, 145, 210, 0.28);
+      --border-pink: rgba(225, 29, 128, 0.26);
+      --fg: #0e172a;
+      --muted: #4b5d7a;
+      --primary: #0284c7;
+      --primary-2: #db2777;
+      --primary-3: #ea580c;
+      --primary-hover: #0369a1;
+      --primary-fg: #ffffff;
+      --success: #059669;
+      --warning: #b45309;
+      --error: #e11d48;
+      --info: #0284c7;
+      --glow-cyan: 0 6px 20px rgba(2, 132, 199, 0.18);
+      --glow-pink: 0 6px 20px rgba(219, 39, 119, 0.14);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Floating Neon Bubble Backdrop */
+    .neon-bubbles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 229, 255, 0.18) 0%, transparent 38%),
+        radial-gradient(circle at 86% 24%, rgba(255, 46, 151, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(255, 106, 0, 0.14) 0%, transparent 44%),
+        var(--bg);
+    }
+    html[data-theme="light"] .neon-bubbles {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(0, 200, 255, 0.22) 0%, transparent 38%),
+        radial-gradient(circle at 86% 24%, rgba(255, 64, 160, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(255, 150, 40, 0.14) 0%, transparent 44%),
+        var(--bg);
+    }
+    .nb {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 999px;
+      opacity: 0.55;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), var(--bc, rgba(0, 229, 255, 0.35)) 42%, transparent 72%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 28px var(--bglow, rgba(0, 229, 255, 0.35)), inset 0 0 14px rgba(255, 255, 255, 0.18);
+      animation: floatBubble var(--dur, 18s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes floatBubble {
+      0% { transform: translateY(0) translateX(0) scale(0.9); opacity: 0; }
+      12% { opacity: 0.55; }
+      50% { transform: translateY(-58vh) translateX(24px) scale(1.06); }
+      88% { opacity: 0.45; }
+      100% { transform: translateY(-122vh) translateX(-18px) scale(0.94); opacity: 0; }
+    }
+    #app { position: relative; z-index: 1; }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Layout Helpers */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 14px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .row-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .auth-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: stretch; }
+    .split-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 16px; align-items: start; }
+
+    @media (max-width: 900px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .auth-grid { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2-sm-1 { grid-template-columns: 1fr; }
+      .hide-sm { display: none !important; }
+    }
+
+    /* Neon Bubble Surfaces & Cards */
+    .fire-stripe {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #00e5ff, #ff2e97, #ff7a00, #00ff9d, #00e5ff);
+      background-size: 260% 100%;
+      animation: neonBar 6s linear infinite;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+    }
+    @keyframes neonBar {
+      0% { background-position: 0% center; }
+      100% { background-position: 260% center; }
+    }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow), var(--glow-cyan);
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover {
+      border-color: rgba(255, 46, 151, 0.42);
+      box-shadow: var(--shadow), 0 0 28px rgba(0, 229, 255, 0.18), 0 0 16px rgba(255, 46, 151, 0.14);
+    }
+    .card-pad { padding: 18px; }
+    .sub-box {
+      background: var(--content);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    html[data-theme="light"] .sub-box {
+      border-color: var(--border);
+    }
+
+    /* Glossy Bubble Neon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #00e5ff 0%, #3b82f6 42%, #ff2e97 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 22px rgba(0, 229, 255, 0.34), 0 0 16px rgba(255, 46, 151, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(0, 229, 255, 0.46), 0 0 22px rgba(255, 46, 151, 0.34);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--fg);
+      border-color: var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme="light"] .btn-secondary { background: rgba(255, 255, 255, 0.9); }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.28);
+    }
+    .btn-danger {
+      background: rgba(255, 59, 107, 0.14);
+      color: var(--error);
+      border-color: rgba(255, 59, 107, 0.42);
+      box-shadow: 0 0 14px rgba(255, 59, 107, 0.16);
+    }
+    .btn-sm { padding: 7px 13px; font-size: 12px; }
+    .btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 999px; }
+    .btn-block { width: 100%; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--content);
+      color: var(--fg);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      border-radius: 18px;
+      padding: 10px 14px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .textarea { border-radius: 18px; }
+    .input::placeholder, .textarea::placeholder { color: var(--muted); opacity: 0.78; }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.22), 0 0 18px rgba(0, 229, 255, 0.2);
+    }
+    .label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+
+    /* Neon Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--fg);
+      white-space: nowrap;
+    }
+    .badge-primary { background: rgba(0, 229, 255, 0.14); color: #38f2ff; border-color: rgba(0, 229, 255, 0.45); box-shadow: 0 0 12px rgba(0, 229, 255, 0.18); }
+    .badge-success { background: rgba(0, 255, 157, 0.14); color: #00ff9d; border-color: rgba(0, 255, 157, 0.45); box-shadow: 0 0 12px rgba(0, 255, 157, 0.16); }
+    .badge-warning { background: rgba(255, 184, 0, 0.15); color: #ffd14d; border-color: rgba(255, 184, 0, 0.45); box-shadow: 0 0 12px rgba(255, 184, 0, 0.16); }
+    .badge-error { background: rgba(255, 46, 151, 0.16); color: #ff5ca8; border-color: rgba(255, 46, 151, 0.48); box-shadow: 0 0 12px rgba(255, 46, 151, 0.18); }
+    .badge-info { background: rgba(168, 85, 247, 0.16); color: #c084fc; border-color: rgba(168, 85, 247, 0.45); }
+    html[data-theme="light"] .badge-primary { color: #0369a1; }
+    html[data-theme="light"] .badge-success { color: #047857; }
+    html[data-theme="light"] .badge-warning { color: #92400e; }
+    html[data-theme="light"] .badge-error { color: #be123c; }
+    html[data-theme="light"] .badge-info { color: #6d28d9; }
+
+    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    .dot-live { background: #00ff9d; box-shadow: 0 0 10px #00ff9d, 0 0 0 3px rgba(0, 255, 157, 0.2); }
+    .dot-local { background: #ffb800; box-shadow: 0 0 8px #ffb800; }
+
+    /* Header & Tabs */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 10, 24, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="light"] .header { background: rgba(255, 255, 255, 0.82); }
+    .header-inner { padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 2px;
+      background: linear-gradient(135deg, #00e5ff, #ff2e97, #ff7a00);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.45), 0 0 10px rgba(255, 46, 151, 0.35);
+      overflow: hidden;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 999px; display: block; background: #05060f; }
+
+    .tabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 11px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--fg); border-color: #00e5ff; box-shadow: 0 0 12px rgba(0, 229, 255, 0.25); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #00e5ff 0%, #ff2e97 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 18px rgba(0, 229, 255, 0.38), 0 0 14px rgba(255, 46, 151, 0.28);
+    }
+    .bell-wrap { position: relative; }
+    .bell-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2e97, #ff6a00);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(255, 46, 151, 0.7);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 10px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; box-shadow: 0 0 12px rgba(0, 255, 157, 0.6); }
+
+    /* Leaderboard Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+    html[data-theme="light"] th, html[data-theme="light"] td { border-bottom-color: var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--content); }
+    tr:last-child td { border-bottom: 0; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* Bar Chart */
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 56px; align-items: center; gap: 10px; font-size: 13px; }
+    @media (max-width: 520px) { .bar-row { grid-template-columns: 100px 1fr 48px; font-size: 12px; } }
+    .bar-track { height: 18px; background: var(--content); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
+
+    /* Chat */
+    .chat-list { max-height: 410px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-row { display: flex; }
+    .msg-row.mine { justify-content: flex-end; }
+    .msg-bubble {
+      max-width: 78%;
+      padding: 11px 15px;
+      border-radius: 22px 22px 22px 6px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    .msg-row.mine .msg-bubble {
+      background: linear-gradient(135deg, #00c6ff, #ff2e97);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.2);
+      border-radius: 22px 22px 6px 22px;
+      box-shadow: 0 6px 18px rgba(0, 198, 255, 0.3);
+    }
+
+    /* Toast & Modal */
+    #toast-root {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    @media (max-width: 520px) { #toast-root { left: 14px; right: 14px; max-width: none; } }
+    .toast {
+      pointer-events: auto;
+      background: rgba(12, 16, 36, 0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 229, 255, 0.42);
+      border-radius: 999px;
+      padding: 10px 15px;
+      box-shadow: var(--shadow), 0 0 22px rgba(0, 229, 255, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      animation: slideIn 0.22s ease-out;
+    }
+    html[data-theme="light"] .toast { background: rgba(255, 255, 255, 0.95); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 4, 12, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: var(--shadow), 0 0 38px rgba(0, 229, 255, 0.2);
+      animation: popIn 0.18s ease-out;
+    }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 22px; }
+    .text-2xl { font-size: 26px; }
+    .bold { font-weight: 700; }
+    .semibold { font-weight: 600; }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.25), rgba(255, 46, 151, 0.25));
+      color: var(--fg);
+      border: 1.5px solid rgba(0, 229, 255, 0.5);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.22);
+    }
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 900;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+    }
+    .auth-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px 14px; }
+    .seg-tabs {
+      display: flex;
+      padding: 5px;
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .seg-tabs button {
+      flex: 1;
+      border: 0;
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.16s ease;
+    }
+    .seg-tabs button.active {
+      background: linear-gradient(135deg, #00e5ff, #ff2e97);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 229, 255, 0.35);
+    }
+    .main-area { padding: 18px 0 34px; }
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(8, 10, 24, 0.5);
+      backdrop-filter: blur(10px);
+    }
+    html[data-theme="light"] .footer { background: rgba(255, 255, 255, 0.65); }
+    .chip-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .install-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(255, 46, 151, 0.16));
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.18);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       BLACK MAFIA STARTING SPLASH ANIMATION (BUBBLE NEON)
+       ============================================================ */
+    #bm-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(0, 229, 255, 0.22) 0%, rgba(255, 46, 151, 0.14) 28%, rgba(5, 6, 15, 0.98) 64%),
+        #04050c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 48px) 22px calc(env(safe-area-inset-bottom, 0px) + 34px);
+      text-align: center;
+      transition: opacity 0.55s ease, transform 0.55s ease, visibility 0.55s ease;
+      overflow: hidden;
+    }
+    #bm-splash.bm-hide {
+      opacity: 0;
+      transform: scale(1.05);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .bm-skip-btn {
+      position: absolute;
+      top: calc(env(safe-area-inset-top, 0px) + 16px);
+      right: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      z-index: 3;
+    }
+    .bm-skip-btn:hover { box-shadow: 0 0 14px rgba(0, 229, 255, 0.5); color: #fff; }
+    .bm-splash-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: bmFadeUp 0.6s ease both;
+    }
+    .bm-pill-tag {
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #38f2ff;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.42);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.3);
+    }
+    .bm-title {
+      margin: 4px 0 0;
+      font-size: clamp(32px, 9vw, 52px);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00f5ff 0%, #ffffff 30%, #ff2e97 65%, #ffb800 100%);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: bmShimmer 3s linear infinite;
+      filter: drop-shadow(0 0 24px rgba(0, 229, 255, 0.32));
+    }
+    .bm-hero {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .bm-crest-wrap {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bmDrop 0.8s cubic-bezier(0.2, 0.9, 0.25, 1.08) both;
+    }
+    .bm-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 999px;
+      border: 3px solid transparent;
+      border-top-color: #00f5ff;
+      border-right-color: #ff2e97;
+      border-bottom-color: #ffb800;
+      animation: bmSpin 2.2s linear infinite;
+      filter: drop-shadow(0 0 14px rgba(0, 245, 255, 0.75));
+    }
+    .bm-ring-outer {
+      position: absolute;
+      inset: -24px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 46, 151, 0.35);
+      animation: bmPulse 2s ease-in-out infinite;
+    }
+    .bm-logo-img {
+      width: 158px;
+      height: 158px;
+      object-fit: cover;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 38px rgba(0, 229, 255, 0.45), 0 0 30px rgba(255, 46, 151, 0.35);
+      background: #05060f;
+    }
+    .bm-subtitle {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.32em;
+      color: #dbeafe;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: bmFadeUp 0.65s 0.32s ease both;
+    }
+    .bm-loader-wrap {
+      width: min(250px, 76vw);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0;
+      animation: bmFadeUp 0.55s 0.48s ease both;
+    }
+    .bm-loader-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.24);
+      overflow: hidden;
+    }
+    .bm-loader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00f5ff, #ff2e97, #ffb800);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.9);
+      animation: bmLoad 2.35s cubic-bezier(0.25, 0.8, 0.3, 1) 0.22s forwards;
+    }
+    .bm-loader-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .bm-credits {
+      position: relative;
+      z-index: 2;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      opacity: 0;
+      animation: bmFadeUp 0.7s 0.6s ease both;
+      box-shadow: 0 0 22px rgba(255, 46, 151, 0.2);
+    }
+    .bm-credits-top {
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .bm-credits-names {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #f8fafc;
+    }
+    .bm-credits-names span { color: #00f5ff; text-shadow: 0 0 10px rgba(0, 245, 255, 0.7); }
+    @keyframes bmDrop {
+      0% { opacity: 0; transform: scale(0.6) translateY(-26px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes bmFadeUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bmSpin { to { transform: rotate(360deg); } }
+    @keyframes bmPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.35; }
+      50% { transform: scale(1.08); opacity: 0.85; }
+    }
+    @keyframes bmShimmer {
+      0% { background-position: 0% center; }
+      100% { background-position: 240% center; }
+    }
+    @keyframes bmLoad {
+      0% { width: 0%; }
+      40% { width: 48%; }
+      78% { width: 84%; }
+      100% { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nb, .bm-ring, .bm-ring-outer, .bm-title, .fire-stripe { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating Bubble Neon Backdrop -->
+  <div class="neon-bubbles" aria-hidden="true">
+    <span class="nb" style="left:6%;width:68px;height:68px;--bc:rgba(0,229,255,0.45);--bglow:rgba(0,229,255,0.45);--dur:17s;--delay:0s;"></span>
+    <span class="nb" style="left:19%;width:34px;height:34px;--bc:rgba(255,46,151,0.48);--bglow:rgba(255,46,151,0.45);--dur:13s;--delay:-4s;"></span>
+    <span class="nb" style="left:33%;width:92px;height:92px;--bc:rgba(168,85,247,0.34);--bglow:rgba(168,85,247,0.38);--dur:22s;--delay:-9s;"></span>
+    <span class="nb" style="left:52%;width:44px;height:44px;--bc:rgba(0,255,157,0.38);--bglow:rgba(0,255,157,0.35);--dur:15s;--delay:-2s;"></span>
+    <span class="nb" style="left:68%;width:76px;height:76px;--bc:rgba(255,46,151,0.4);--bglow:rgba(255,46,151,0.4);--dur:19s;--delay:-11s;"></span>
+    <span class="nb" style="left:82%;width:38px;height:38px;--bc:rgba(255,122,0,0.45);--bglow:rgba(255,122,0,0.45);--dur:14s;--delay:-6s;"></span>
+    <span class="nb" style="left:91%;width:62px;height:62px;--bc:rgba(0,229,255,0.42);--bglow:rgba(0,229,255,0.4);--dur:21s;--delay:-13s;"></span>
+    <span class="nb" style="left:44%;width:26px;height:26px;--bc:rgba(255,184,0,0.46);--bglow:rgba(255,184,0,0.4);--dur:12s;--delay:-7s;"></span>
+  </div>
+
+  <!-- Starting Splash Animation -->
+  <div id="bm-splash" role="dialog" aria-label="Black Mafia Intro">
+    <button type="button" class="bm-skip-btn" id="bm-skip-btn">Skip →</button>
+
+    <div class="bm-splash-top">
+      <div class="bm-pill-tag">Official Guild</div>
+      <h1 class="bm-title">Black Mafia</h1>
+    </div>
+
+    <div class="bm-hero">
+      <div class="bm-crest-wrap">
+        <div class="bm-ring-outer"></div>
+        <div class="bm-ring"></div>
+        <img class="bm-logo-img" src="./black-mafia-logo.jpg" alt="Black Mafia Guild Emblem" />
+      </div>
+      <div class="bm-subtitle">Free Fire Squad HQ</div>
+      <div class="bm-loader-wrap">
+        <div class="bm-loader-track"><div class="bm-loader-fill"></div></div>
+        <div class="bm-loader-label">Entering Black Mafia...</div>
+      </div>
+    </div>
+
+    <div class="bm-credits">
+      <div class="bm-credits-top">Created by</div>
+      <div class="bm-credits-names">Zeeshan <span>&amp;</span> Danyal</div>
+    </div>
+  </div>
+
+  <div id="toast-root"></div>
+  <div id="modal-root"></div>
+  <div id="app"></div>
+
+  <script src="./config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ============================================================
+    // CONSTANTS & ICONS
+    // ============================================================
+    const LOCAL_STATE_KEY = 'ff_squad_hub_online_state_v2';
+    const SESSION_KEY = 'ff_squad_hub_session_v2';
+    const THEME_KEY = 'ff_squad_hub_theme_v2';
+    const FB_OVERRIDE_KEY = 'ff_squad_hub_firebase_override_v2';
+
+    const ICONS = {
+      flame: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+      bell: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+      sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+      moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+      vol: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>',
+      mute: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+      logout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+      cloud: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+      copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+      trash: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      edit: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+      pin: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>',
+      share: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+      plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+      send: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+      close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+    };
+
+    // ============================================================
+    // HELPERS
+    // ============================================================
+    function esc(s) {
+      if (s === null || s === undefined) return '';
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function nowIso() { return new Date().toISOString(); }
+    function genId(p) { return p + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+    function timeAgo(iso) {
+      const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (s < 60) return 'Abhi';
+      const m = Math.floor(s / 60);
+      if (m < 60) return m + 'm pehle';
+      const h = Math.floor(m / 60);
+      if (h < 24) return h + 'h pehle';
+      return Math.floor(h / 24) + 'd pehle';
+    }
+    function initials(name) {
+      return (name || 'FF').replace(/[^a-zA-Z0-9\s]/g, '').trim().split(/\s+/).slice(0, 2).map(w => w[0] ? w[0].toUpperCase() : '').join('') || 'FF';
+    }
+    function calcKD(p) {
+      const deaths = Math.max(1, (p.matches || 0) - (p.booyahs || 0));
+      return ((p.kills || 0) / deaths).toFixed(2);
+    }
+    function calcWin(p) {
+      if (!p.matches) return '0%';
+      return Math.round(((p.booyahs || 0) / p.matches) * 100) + '%';
+    }
+    function formatRules(r) {
+      const out = ['Limited Ammo: ' + (r.limitedAmmo ? 'YES' : 'NO'), 'Char Skill: ' + (r.charSkill ? 'ON' : 'OFF')];
+      if (r.headshotOnly) out.push('Headshot Only');
+      if (r.noGrenade) out.push('No Grenade');
+      if (!r.fallDamage) out.push('No Fall Damage');
+      if (!r.gunAttributes) out.push('Gun Attr: OFF');
+      return out.join(' | ');
+    }
+    async function hashPass(plain) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('ff_squad_v1::' + plain));
+          return 'sha256:' + Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      return 'plain:' + plain;
+    }
+    async function verifyPass(input, stored) {
+      if (!stored) return false;
+      if (stored.startsWith('sha256:')) return (await hashPass(input)) === stored;
+      if (stored.startsWith('plain:')) return stored === 'plain:' + input;
+      return stored === input;
+    }
+    function copyText(text, label) {
+      const ok = () => showToast((label || 'Text') + ' copy ho gaya!', 'success');
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok).catch(() => fallbackCopy(text, ok));
+      } else {
+        fallbackCopy(text, ok);
+      }
+    }
+    function fallbackCopy(text, ok) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); ok(); } catch (e) { showToast('Manually copy karein.', 'warning'); }
+      document.body.removeChild(ta);
+    }
+    function showToast(msg, type) {
+      const root = document.getElementById('toast-root');
+      if (!root) return;
+      const el = document.createElement('div');
+      const cls = type === 'success' ? 'badge-success' : type === 'error' ? 'badge-error' : type === 'warning' ? 'badge-warning' : 'badge-info';
+      const lbl = type === 'success' ? 'OK' : type === 'error' ? 'ALERT' : type === 'warning' ? 'INFO' : 'LIVE';
+      el.className = 'toast';
+      el.innerHTML = '<span class="badge ' + cls + '">' + lbl + '</span><span style="flex:1;word-break:break-word;">' + esc(msg) + '</span>';
+      root.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 3400);
+    }
+    function playChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(587.33, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+    function notifySystem(title, body) {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon: './icon.svg', badge: './icon.svg' })).catch(() => new Notification(title, { body }));
+          } else {
+            new Notification(title, { body });
+          }
+        }
+      } catch (e) {}
+    }
+
+    // ============================================================
+    // DEFAULT DATA & STATE
+    // ============================================================
+    function seedData() {
+      const t = Date.now();
+      const baseCfg = window.FF_SQUAD_CONFIG || {};
+      return {
+        settings: {
+          guildName: baseCfg.guildName || 'Black Mafia',
+          guildTag: baseCfg.guildTag || '#BLACK-MAFIA',
+          defaultRules: {
+            limitedAmmo: false,
+            charSkill: true,
+            headshotOnly: false,
+            noGrenade: true,
+            fallDamage: true,
+            gunAttributes: false
+          }
+        },
+        players: [
+          { id: 'p_admin', username: 'admin', passHash: 'plain:admin123', isAdmin: true, name: 'Guild Boss', ign: 'KING・ADMIN', uid: '1849203341', role: 'IGL', rank: 'Leader', device: 'Mobile (8GB)', level: 72, status: 'Online', booyahs: 148, kills: 1920, matches: 410, notes: 'Room creator & guild owner', lastReadAt: new Date(t).toISOString() },
+          { id: 'p_zain', username: 'zain', passHash: 'plain:123', isAdmin: false, name: 'Zain Ali', ign: 'Zain_OP⚡', uid: '2491028374', role: 'Rusher', rank: 'Officer', device: 'Mobile (8GB)', level: 68, status: 'Online', booyahs: 112, kills: 1640, matches: 355, notes: 'MP40 & M1887 specialist', lastReadAt: new Date(t - 5400000).toISOString() },
+          { id: 'p_hamza', username: 'hamza', passHash: 'plain:123', isAdmin: false, name: 'Hamza Khan', ign: 'HamzaSniper', uid: '3819204561', role: 'Sniper', rank: 'Officer', device: 'PC Emulator', level: 65, status: 'Online', booyahs: 96, kills: 1495, matches: 320, notes: 'Double AWM one-tap king', lastReadAt: new Date(t - 7200000).toISOString() },
+          { id: 'p_bilal', username: 'bilal', passHash: 'plain:123', isAdmin: false, name: 'Bilal Ahmed', ign: 'Bilal_IGL', uid: '4920183745', role: 'IGL', rank: 'Elder', device: 'Mobile (6GB)', level: 63, status: 'In Match', booyahs: 84, kills: 980, matches: 290, notes: 'Zone rotation calls', lastReadAt: new Date(t - 1800000).toISOString() },
+          { id: 'p_ayesha', username: 'ayesha', passHash: 'plain:123', isAdmin: false, name: 'Ayesha Malik', ign: 'AyeshaFF✨', uid: '5192048372', role: 'Support', rank: 'Elder', device: 'Mobile (6GB)', level: 61, status: 'Online', booyahs: 79, kills: 890, matches: 265, notes: 'Dimitri revive & cover', lastReadAt: new Date(t - 3600000).toISOString() },
+          { id: 'p_usman', username: 'usman', passHash: 'plain:123', isAdmin: false, name: 'Usman Tariq', ign: 'UsmanRush', uid: '6201948573', role: 'Rusher', rank: 'Member', device: 'Mobile (4GB)', level: 57, status: 'Online', booyahs: 64, kills: 1040, matches: 248, notes: 'Fast gloo wall player', lastReadAt: new Date(t - 9000000).toISOString() },
+          { id: 'p_saad', username: 'saad', passHash: 'plain:123', isAdmin: false, name: 'Saad Butt', ign: 'Saad_07', uid: '8492019283', role: 'Sniper', rank: 'Member', device: 'Mobile (4GB)', level: 54, status: 'Offline', booyahs: 49, kills: 710, matches: 205, notes: 'Desert Eagle lover', lastReadAt: new Date(t - 12000000).toISOString() }
+        ],
+        broadcasts: [
+          {
+            id: 'bc_1',
+            type: 'CUSTOM ROOM',
+            title: '4v4 Clash Squad Custom Ready! 🔥',
+            message: 'Sab bhai jaldi game open karo! Unlimited ammo OFF hai, grenade mana hai.',
+            roomId: '88492014',
+            roomPass: '7860',
+            mode: 'Clash Squad 4v4',
+            map: 'Bermuda',
+            startTime: '5 Min Mein',
+            maxSlots: 8,
+            joinedIds: ['p_admin', 'p_zain', 'p_hamza', 'p_ayesha'],
+            authorId: 'p_admin',
+            pinned: true,
+            rules: 'Limited Ammo: NO | Char Skill: ON | No Grenade | Gun Attr: OFF',
+            createdAt: new Date(t - 600000).toISOString()
+          }
+        ],
+        chat: [
+          { id: 'ch_1', authorId: 'p_admin', text: 'Assalam-o-Alaikum squad! Aaj raat custom lagana hai.', pinned: true, createdAt: new Date(t - 2400000).toISOString() },
+          { id: 'ch_2', authorId: 'p_zain', text: 'Main online hoon boss, Room ID bhejo!', pinned: false, createdAt: new Date(t - 1200000).toISOString() }
+        ],
+        matchHistory: [
+          { id: 'mh_1', mode: 'Clash Squad 4v4', map: 'Bermuda', teamA: 'KING・ADMIN Squad', teamB: 'Bilal Squad', score: '7 - 5', winner: 'Team A', mvp: 'Zain_OP⚡', createdAt: new Date(t - 86400000).toISOString() }
+        ]
+      };
+    }
+
+    const state = {
+      cloudActive: false,
+      cloudConnecting: false,
+      cloudError: '',
+      db: null,
+      unsubs: [],
+      seenBroadcastIds: new Set(),
+      initialBcLoaded: false,
+      soundEnabled: true,
+      currentUserId: null,
+      activeTab: 'feed',
+      authMode: 'login',
+      searchQuery: '',
+      roleFilter: 'All',
+      statusFilter: 'All',
+      lbSort: 'booyahs',
+      selectedTeamIds: ['p_admin', 'p_zain', 'p_hamza', 'p_bilal', 'p_ayesha', 'p_usman'],
+      lastTeams: null,
+      installPrompt: null,
+      data: seedData()
+    };
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light' || savedTheme === 'dark') document.documentElement.setAttribute('data-theme', savedTheme);
+      const savedSess = localStorage.getItem(SESSION_KEY);
+      if (savedSess) state.currentUserId = savedSess;
+    } catch (e) {}
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players)) {
+            state.data = parsed;
+            state.selectedTeamIds = parsed.players.slice(0, 8).map(p => p.id);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalData() {
+      if (state.cloudActive) return;
+      try { localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state.data)); } catch (e) {}
+    }
+
+    function setSession(uid) {
+      state.currentUserId = uid;
+      try {
+        if (uid) localStorage.setItem(SESSION_KEY, uid);
+        else localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+    }
+
+    // ============================================================
+    // FIREBASE CLOUD ADAPTER (ZERO BUILD, REAL-TIME)
+    // ============================================================
+    function getFirebaseConfig() {
+      try {
+        const ov = localStorage.getItem(FB_OVERRIDE_KEY);
+        if (ov) {
+          const parsed = JSON.parse(ov);
+          if (parsed && parsed.projectId && parsed.apiKey) return parsed;
+        }
+      } catch (e) {}
+      const cfg = window.FF_SQUAD_CONFIG && window.FF_SQUAD_CONFIG.firebase;
+      if (cfg && cfg.projectId && cfg.apiKey) return cfg;
+      return null;
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector('script[src="' + src + '"]')) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function initCloudIfConfigured() {
+      const fbCfg = getFirebaseConfig();
+      if (!fbCfg) {
+        loadLocalData();
+        render();
+        return;
+      }
+      state.cloudConnecting = true;
+      state.cloudError = '';
+      render();
+      try {
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+        await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js');
+        const app = window.firebase.apps.length ? window.firebase.app() : window.firebase.initializeApp(fbCfg);
+        const db = window.firebase.firestore(app);
+        state.db = db;
+        state.cloudActive = true;
+        state.cloudConnecting = false;
+
+        // Seed Admin & Guild config if Firestore is empty
+        const gDoc = await db.collection('ff_config').doc('guild').get();
+        if (!gDoc.exists) {
+          const initial = seedData();
+          await db.collection('ff_config').doc('guild').set(initial.settings);
+          const pSnap = await db.collection('ff_players').limit(1).get();
+          if (pSnap.empty) {
+            for (const p of initial.players.slice(0, 2)) {
+              await db.collection('ff_players').doc(p.id).set(p);
+            }
+          }
+          const bSnap = await db.collection('ff_broadcasts').limit(1).get();
+          if (bSnap.empty) {
+            await db.collection('ff_broadcasts').doc(initial.broadcasts[0].id).set(initial.broadcasts[0]);
+          }
+        }
+
+        // Realtime Listeners
+        state.unsubs.forEach(u => { try { u(); } catch (e) {} });
+        state.unsubs = [];
+
+        state.unsubs.push(db.collection('ff_config').doc('guild').onSnapshot(doc => {
+          if (doc.exists) {
+            const incoming = doc.data();
+            if (incoming.guildName === 'FF Legends PK') incoming.guildName = 'Black Mafia';
+            if (incoming.guildTag === '#FF-PK786') incoming.guildTag = '#BLACK-MAFIA';
+            state.data.settings = Object.assign(state.data.settings, incoming);
+            render();
+          }
+        }));
+
+        state.unsubs.push(db.collection('ff_players').onSnapshot(snap => {
+          state.data.players = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          if (!state.selectedTeamIds.length) state.selectedTeamIds = state.data.players.slice(0, 8).map(p => p.id);
+          render();
+        }));
+
+        state.unsubs.push(db.collection('ff_broadcasts').orderBy('createdAt', 'desc').onSnapshot(snap => {
+          const list = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          if (state.initialBcLoaded) {
+            list.forEach(bc => {
+              if (!state.seenBroadcastIds.has(bc.id) && bc.authorId !== state.currentUserId) {
+                playChime();
+                showToast('🔥 ' + bc.title + (bc.roomId ? ' (ID: ' + bc.roomId + ')' : ''), 'error');
+                notifySystem(bc.type + ': ' + bc.title, bc.message + (bc.roomId ? ' | Room ID: ' + bc.roomId : ''));
+              }
+            });
+          }
+          list.forEach(bc => state.seenBroadcastIds.add(bc.id));
+          state.initialBcLoaded = true;
+          state.data.broadcasts = list;
+          render();
+        }));
+
+        state.unsubs.push(db.collection('ff_chat').orderBy('createdAt', 'asc').limitToLast(100).onSnapshot(snap => {
+          state.data.chat = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          render();
+        }));
+
+        state.unsubs.push(db.collection('ff_matches').orderBy('createdAt', 'desc').onSnapshot(snap => {
+          state.data.matchHistory = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          render();
+        }));
+
+        showToast('Live Cloud Connected! Sab phones real-time sync hain.', 'success');
+      } catch (err) {
+        state.cloudActive = false;
+        state.cloudConnecting = false;
+        state.cloudError = err && err.message ? err.message : 'Firebase connection failed';
+        loadLocalData();
+        showToast('Cloud connect nahi hua — Local mode active: ' + state.cloudError, 'warning');
+        render();
+      }
+    }
+
+    // Unified CRUD helpers (Firestore OR Local)
+    async function dbSetSettings(settings) {
+      state.data.settings = settings;
+      if (state.cloudActive) await state.db.collection('ff_config').doc('guild').set(settings, { merge: true });
+      else saveLocalData();
+    }
+    async function dbSavePlayer(p) {
+      const idx = state.data.players.findIndex(x => x.id === p.id);
+      if (idx >= 0) state.data.players[idx] = p; else state.data.players.push(p);
+      if (state.cloudActive) await state.db.collection('ff_players').doc(p.id).set(p, { merge: true });
+      else saveLocalData();
+    }
+    async function dbDeletePlayer(id) {
+      state.data.players = state.data.players.filter(x => x.id !== id);
+      state.data.broadcasts.forEach(bc => { bc.joinedIds = (bc.joinedIds || []).filter(j => j !== id); });
+      if (state.cloudActive) {
+        await state.db.collection('ff_players').doc(id).delete();
+      } else saveLocalData();
+    }
+    async function dbSaveBroadcast(bc) {
+      const idx = state.data.broadcasts.findIndex(x => x.id === bc.id);
+      if (idx >= 0) state.data.broadcasts[idx] = bc; else state.data.broadcasts.unshift(bc);
+      state.seenBroadcastIds.add(bc.id);
+      if (state.cloudActive) await state.db.collection('ff_broadcasts').doc(bc.id).set(bc, { merge: true });
+      else saveLocalData();
+    }
+    async function dbDeleteBroadcast(id) {
+      state.data.broadcasts = state.data.broadcasts.filter(x => x.id !== id);
+      if (state.cloudActive) await state.db.collection('ff_broadcasts').doc(id).delete();
+      else saveLocalData();
+    }
+    async function dbToggleRsvp(bc, uid) {
+      const joined = (bc.joinedIds || []).includes(uid);
+      if (joined) bc.joinedIds = bc.joinedIds.filter(x => x !== uid);
+      else bc.joinedIds = [...(bc.joinedIds || []), uid];
+      if (state.cloudActive) {
+        const fv = window.firebase.firestore.FieldValue;
+        await state.db.collection('ff_broadcasts').doc(bc.id).update({
+          joinedIds: joined ? fv.arrayRemove(uid) : fv.arrayUnion(uid)
+        });
+      } else saveLocalData();
+    }
+    async function dbSaveChat(msg) {
+      const idx = state.data.chat.findIndex(x => x.id === msg.id);
+      if (idx >= 0) state.data.chat[idx] = msg; else state.data.chat.push(msg);
+      if (state.cloudActive) await state.db.collection('ff_chat').doc(msg.id).set(msg, { merge: true });
+      else saveLocalData();
+    }
+    async function dbDeleteChat(id) {
+      state.data.chat = state.data.chat.filter(x => x.id !== id);
+      if (state.cloudActive) await state.db.collection('ff_chat').doc(id).delete();
+      else saveLocalData();
+    }
+    async function dbSaveMatch(m) {
+      state.data.matchHistory.unshift(m);
+      if (state.cloudActive) await state.db.collection('ff_matches').doc(m.id).set(m);
+      else saveLocalData();
+    }
+    async function dbDeleteMatch(id) {
+      state.data.matchHistory = state.data.matchHistory.filter(x => x.id !== id);
+      if (state.cloudActive) await state.db.collection('ff_matches').doc(id).delete();
+      else saveLocalData();
+    }
+
+    // ============================================================
+    // LOOKUPS
+    // ============================================================
+    function currentUser() { return state.data.players.find(p => p.id === state.currentUserId) || null; }
+    function playerById(id) { return state.data.players.find(p => p.id === id) || null; }
+    function unreadCount(u) {
+      if (!u) return 0;
+      const last = u.lastReadAt ? new Date(u.lastReadAt).getTime() : 0;
+      return state.data.broadcasts.filter(b => new Date(b.createdAt).getTime() > last).length;
+    }
+    function roleCls(r) { return r === 'Rusher' ? 'badge-error' : r === 'Sniper' ? 'badge-info' : r === 'IGL' ? 'badge-warning' : r === 'Support' ? 'badge-success' : 'badge-primary'; }
+    function statusCls(s) { return s === 'Online' ? 'badge-success' : s === 'In Match' ? 'badge-warning' : 'badge'; }
+    function typeCls(t) { return (t === 'CUSTOM ROOM' || t === 'URGENT') ? 'badge-error' : t === 'TOURNAMENT' ? 'badge-warning' : 'badge-primary'; }
+
+    function buildWhatsAppInvite(bc) {
+      const s = state.data.settings;
+      const lines = [
+        '🔥 *' + s.guildName.toUpperCase() + ' — ' + bc.type + '* 🔥',
+        '',
+        '*' + bc.title + '*',
+        bc.message || '',
+        ''
+      ];
+      if (bc.roomId) lines.push('🎮 *Room ID:* ' + bc.roomId);
+      if (bc.roomPass) lines.push('🔑 *Password:* ' + bc.roomPass);
+      if (bc.mode) lines.push('⚔️ *Mode:* ' + bc.mode);
+      if (bc.map) lines.push('🗺️ *Map:* ' + bc.map);
+      if (bc.startTime) lines.push('⏰ *Time:* ' + bc.startTime);
+      if (bc.rules) lines.push('📜 *Rules:* ' + bc.rules);
+      lines.push('👥 *Slots:* ' + (bc.joinedIds || []).length + '/' + bc.maxSlots);
+      lines.push('', 'App link: ' + window.location.href);
+      return lines.join('\n');
+    }
+
+    // ============================================================
+    // MODAL
+    // ============================================================
+    function openModal(inner) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = '<div class="modal-backdrop" id="m-bg"><div class="modal-card">' + inner + '</div></div>';
+      document.getElementById('m-bg').onclick = (e) => { if (e.target.id === 'm-bg') closeModal(); };
+    }
+    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+    function openCloudSetupModal() {
+      const existing = getFirebaseConfig();
+      const rawJson = existing ? JSON.stringify(existing, null, 2) : '';
+      openModal(
+        '<div class="stack">' +
+        '  <div class="between">' +
+        '    <div><div class="bold text-lg">Live Online Cloud Setup (Firebase)</div><div class="text-xs muted">Free multi-phone sync &amp; instant custom room alerts ke liye</div></div>' +
+        '    <button type="button" class="btn btn-secondary btn-icon" id="m-close">' + ICONS.close + '</button>' +
+        '  </div>' +
+        '  <div class="sub-box stack-sm text-xs">' +
+        '    <div class="bold" style="color:var(--primary);">Sirf 3 Easy Steps (Free):</div>' +
+        '    <div>1. <strong>console.firebase.google.com</strong> par naya project banao.</div>' +
+        '    <div>2. Left menu: <strong>Build → Firestore Database → Create Database</strong> (Test mode select karo).</div>' +
+        '    <div>3. <strong>Project Settings → Web App (&lt;/&gt;)</strong> se <span class="mono">firebaseConfig</span> JSON copy kar ke neeche paste karo!</div>' +
+        '  </div>' +
+        '  <div>' +
+        '    <label class="label">Firebase Config JSON (apiKey, authDomain, projectId, ...)</label>' +
+        '    <textarea id="fb-json" rows="7" class="textarea mono" placeholder=\'{\n  "apiKey": "...",\n  "authDomain": "...",\n  "projectId": "...",\n  "storageBucket": "...",\n  "messagingSenderId": "...",\n  "appId": "..."\n}\'>' + esc(rawJson) + '</textarea>' +
+        '  </div>' +
+        '  <div class="row-wrap" style="justify-content:space-between;">' +
+        '    <button type="button" class="btn btn-secondary btn-sm" id="fb-clear">Disconnect Cloud</button>' +
+        '    <div class="row">' +
+        '      <button type="button" class="btn btn-secondary btn-sm" id="fb-dl">Download config.js</button>' +
+        '      <button type="button" class="btn btn-primary btn-sm" id="fb-save">Connect Live Now</button>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>'
+      );
+      document.getElementById('m-close').onclick = closeModal;
+      function parseInput() {
+        let txt = document.getElementById('fb-json').value.trim();
+        if (!txt) return null;
+        // Support pasting JS object literal like `apiKey: "..."` cleanly
+        if (!txt.includes('"apiKey"') && txt.includes('apiKey:')) {
+          txt = txt.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, '}');
+        }
+        const match = txt.match(/\{[\s\S]*\}/);
+        if (!match) return null;
+        return JSON.parse(match[0]);
+      }
+      document.getElementById('fb-save').onclick = () => {
+        try {
+          const parsed = parseInput();
+          if (!parsed || !parsed.projectId || !parsed.apiKey) {
+            showToast('Valid firebaseConfig JSON paste karo (apiKey & projectId zaroori hai).', 'error');
+            return;
+          }
+          localStorage.setItem(FB_OVERRIDE_KEY, JSON.stringify(parsed));
+          closeModal();
+          initCloudIfConfigured();
+        } catch (e) {
+          showToast('JSON parse error: format check karein.', 'error');
+        }
+      };
+      document.getElementById('fb-dl').onclick = () => {
+        try {
+          const parsed = parseInput();
+          if (!parsed || !parsed.projectId) { showToast('Pehle valid config paste karo.', 'warning'); return; }
+          const fileTxt = 'window.FF_SQUAD_CONFIG = ' + JSON.stringify({
+            guildName: state.data.settings.guildName,
+            guildTag: state.data.settings.guildTag,
+            firebase: parsed
+          }, null, 2) + ';\n';
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([fileTxt], { type: 'application/javascript' }));
+          a.download = 'config.js';
+          a.click();
+          showToast('config.js download ho gaya! GitHub repo mein replace kar dein.', 'success');
+        } catch (e) {
+          showToast('Invalid JSON format.', 'error');
+        }
+      };
+      document.getElementById('fb-clear').onclick = () => {
+        try { localStorage.removeItem(FB_OVERRIDE_KEY); } catch (e) {}
+        state.unsubs.forEach(u => { try { u(); } catch (e) {} });
+        state.unsubs = [];
+        state.cloudActive = false;
+        state.db = null;
+        closeModal();
+        loadLocalData();
+        showToast('Cloud disconnect ho gaya — Local mode active.', 'info');
+        render();
+      };
+    }
+
+    // ============================================================
+    // RENDER: AUTH
+    // ============================================================
+    function renderAuth() {
+      const isReg = state.authMode === 'register';
+      const onlineN = state.data.players.filter(p => p.status === 'Online').length;
+      const roomsN = state.data.broadcasts.filter(b => b.type === 'CUSTOM ROOM').length;
+
+      return (
+        '<div class="auth-shell"><div class="container" style="max-width:920px;"><div class="auth-grid">' +
+        '  <div class="card">' +
+        '    <div class="fire-stripe"></div>' +
+        '    <div class="card-pad stack" style="justify-content:space-between;height:calc(100% - 4px);">' +
+        '      <div class="stack">' +
+        '        <div class="row">' +
+        '          <div class="logo-box" style="width:52px;height:52px;"><img src="./black-mafia-logo.jpg" alt="Black Mafia" /></div>' +
+        '          <div style="min-width:0;">' +
+        '            <h1 style="margin:0;font-size:20px;" class="bold truncate">' + esc(state.data.settings.guildName) + '</h1>' +
+        '            <div class="text-xs muted mono">' + esc(state.data.settings.guildTag) + '</div>' +
+        '          </div>' +
+        '        </div>' +
+        '        <div class="row-wrap">' +
+        '          <span class="badge ' + (state.cloudActive ? 'badge-success' : 'badge-warning') + '">' +
+        '            <span class="dot ' + (state.cloudActive ? 'dot-live' : 'dot-local') + '"></span>' +
+                     (state.cloudConnecting ? 'CONNECTING...' : state.cloudActive ? 'LIVE ONLINE CLOUD' : 'LOCAL DEMO MODE') +
+        '          </span>' +
+        (!state.cloudActive ? '          <button type="button" class="btn btn-secondary btn-sm" data-act="open-cloud">' + ICONS.cloud + ' Cloud Setup</button>' : '') +
+        '        </div>' +
+        '        <p class="muted" style="margin:0;font-size:13px;">Free Fire players ko add karo, custom room ka Room ID &amp; Password aik click mein sab ko bhejo, RSVP slots track karo aur Booyah leaderboard chalao!</p>' +
+        '        <div class="grid grid-3">' +
+        '          <div class="sub-box"><div class="kpi-val" style="font-size:20px;">' + state.data.players.length + '</div><div class="text-xs muted">Players</div></div>' +
+        '          <div class="sub-box"><div class="kpi-val" style="font-size:20px;color:var(--success);">' + onlineN + '</div><div class="text-xs muted">Online</div></div>' +
+        '          <div class="sub-box"><div class="kpi-val" style="font-size:20px;color:var(--warning);">' + roomsN + '</div><div class="text-xs muted">Rooms</div></div>' +
+        '        </div>' +
+        '      </div>' +
+        '      <div class="between text-xs muted" style="border-top:1px solid var(--border);padding-top:12px;flex-wrap:wrap;"><a href="./index.html" style="color:var(--primary);text-decoration:none;font-weight:700;">← Guild Website</a><span>Created by <strong style="color:var(--fg);">Zeeshan &amp; Danyal</strong></span></div>' +
+        '    </div>' +
+        '  </div>' +
+
+        '  <div class="card card-pad stack">' +
+        '    <div class="seg-tabs">' +
+        '      <button type="button" class="' + (!isReg ? 'active' : '') + '" data-act="auth-mode" data-mode="login">Login</button>' +
+        '      <button type="button" class="' + (isReg ? 'active' : '') + '" data-act="auth-mode" data-mode="register">New Player Sign Up</button>' +
+        '    </div>' +
+        (!isReg ? (
+          '<form id="login-form" class="stack-sm">' +
+          '  <div><label class="label">Username ya Free Fire UID</label><input id="lu" class="input" required placeholder="Apna username ya Free Fire UID likho" /></div>' +
+          '  <div><label class="label">Password</label><input id="lp" type="password" class="input" required placeholder="Apna password likho" /></div>' +
+          '  <div id="lerr" class="text-xs hidden" style="color:var(--error);"></div>' +
+          '  <button type="submit" class="btn btn-primary btn-block">Login Karein</button>' +
+          '</form>' +
+          (!state.cloudActive ? (
+            '<div style="border-top:1px solid var(--border);padding-top:12px;" class="stack-sm">' +
+            '  <div class="text-xs muted bold">Quick Demo Login (Local Only):</div>' +
+            '  <div class="grid grid-2 grid-2-sm-1">' +
+            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_admin" style="justify-content:space-between;"><span>Demo Admin</span><span class="badge badge-warning">BOSS</span></button>' +
+            '    <button type="button" class="btn btn-secondary" data-act="quick-login" data-id="p_zain" style="justify-content:space-between;"><span>Demo Player</span><span class="badge badge-success">FF</span></button>' +
+            '  </div>' +
+            '</div>'
+          ) : '')
+        ) : (
+          '<form id="reg-form" class="stack-sm">' +
+          '  <div class="grid grid-2 grid-2-sm-1">' +
+          '    <div><label class="label">Real Name *</label><input id="rn" class="input" required placeholder="Ali Hassan" /></div>' +
+          '    <div><label class="label">Free Fire IGN *</label><input id="ri" class="input" required placeholder="Ali_OP" /></div>' +
+          '    <div><label class="label">Free Fire UID *</label><input id="ruid" class="input mono" required placeholder="9283746510" /></div>' +
+          '    <div><label class="label">Username *</label><input id="ru" class="input" required placeholder="aliff" /></div>' +
+          '    <div><label class="label">Role</label><select id="rr" class="select"><option>Rusher</option><option>Sniper</option><option>IGL</option><option>Support</option><option>All-Rounder</option></select></div>' +
+          '    <div><label class="label">Device</label><select id="rd" class="select"><option>Mobile (4GB)</option><option selected>Mobile (6GB)</option><option>Mobile (8GB)</option><option>PC Emulator</option></select></div>' +
+          '  </div>' +
+          '  <div><label class="label">Password *</label><input id="rp" type="password" class="input" required placeholder="Min 3 characters" /></div>' +
+          '  <div id="rerr" class="text-xs hidden" style="color:var(--error);"></div>' +
+          '  <button type="submit" class="btn btn-primary btn-block">Account Banao &amp; Join Karein</button>' +
+          '</form>'
+        )) +
+        '  </div>' +
+        '</div></div></div>'
+      );
+    }
+
+    // ============================================================
+    // RENDER: TABS
+    // ============================================================
+    function renderFeed(user) {
+      const online = state.data.players.filter(p => p.status === 'Online').length;
+      const rooms = state.data.broadcasts.filter(b => b.type === 'CUSTOM ROOM').length;
+      const booyahs = state.data.players.reduce((a, b) => a + (b.booyahs || 0), 0);
+      const list = [...state.data.broadcasts].sort((a, b) => (a.pinned === b.pinned ? new Date(b.createdAt) - new Date(a.createdAt) : a.pinned ? -1 : 1));
+
+      let html = '';
+      if (state.installPrompt) {
+        html += '<div class="install-banner"><span><strong>Phone App Install Karein:</strong> Home screen par shortcut banayein!</span><button type="button" class="btn btn-primary btn-sm" data-act="install-pwa">Install App</button></div>';
+      }
+
+      html +=
+        '<div class="grid grid-4">' +
+        '  <div class="card card-pad"><div class="text-xs muted">Total Players</div><div class="kpi-val">' + state.data.players.length + '</div></div>' +
+        '  <div class="card card-pad"><div class="text-xs muted">Online Now</div><div class="kpi-val" style="color:var(--success);">' + online + '</div></div>' +
+        '  <div class="card card-pad"><div class="text-xs muted">Live Rooms</div><div class="kpi-val" style="color:var(--error);">' + rooms + '</div></div>' +
+        '  <div class="card card-pad"><div class="text-xs muted">Guild Booyahs</div><div class="kpi-val" style="color:var(--warning);">' + booyahs + '</div></div>' +
+        '</div>';
+
+      if (user.isAdmin) {
+        html +=
+          '<div class="card card-pad stack">' +
+          '  <div class="between" style="flex-wrap:wrap;">' +
+          '    <div><div class="bold text-lg">Sab Ko Message / Custom Alert Bhejo</div><div class="text-xs muted">' + (state.cloudActive ? 'Sab doston ke phones par real-time notification jayegi!' : 'Local demo mode — Cloud Setup se sab phones connect karo') + '</div></div>' +
+          '    <div class="row-wrap">' +
+          '      <button type="button" class="btn btn-secondary btn-sm" data-act="tpl" data-tpl="custom">🔥 Custom 4v4</button>' +
+          '      <button type="button" class="btn btn-secondary btn-sm" data-act="tpl" data-tpl="sniper">🎯 1v1 Sniper</button>' +
+          '      <button type="button" class="btn btn-secondary btn-sm" data-act="tpl" data-tpl="rank">⚔️ Rank Push</button>' +
+          '    </div>' +
+          '  </div>' +
+          '  <form id="bc-form" class="stack-sm">' +
+          '    <div class="grid grid-3">' +
+          '      <div style="grid-column:span 2;"><label class="label">Alert Title *</label><input id="bc-title" class="input" required placeholder="4v4 Custom Ready! Jaldi Aajao" /></div>' +
+          '      <div><label class="label">Type</label><select id="bc-type" class="select"><option>CUSTOM ROOM</option><option>URGENT</option><option>TOURNAMENT</option><option>UPDATE</option></select></div>' +
+          '    </div>' +
+          '    <div><label class="label">Message *</label><textarea id="bc-msg" rows="2" class="textarea" required placeholder="Sab bhai online aajao..."></textarea></div>' +
+          '    <div class="grid grid-5">' +
+          '      <div><label class="label">Room ID</label><input id="bc-rid" class="input mono" placeholder="88492014" /></div>' +
+          '      <div><label class="label">Password</label><input id="bc-pass" class="input mono" placeholder="7860" /></div>' +
+          '      <div><label class="label">Mode</label><select id="bc-mode" class="select"><option>Clash Squad 4v4</option><option>Battle Royale Squad</option><option>1v1 Sniper</option><option>Lone Wolf</option></select></div>' +
+          '      <div><label class="label">Map</label><select id="bc-map" class="select"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option><option>Alpine</option><option>Nexterra</option></select></div>' +
+          '      <div class="grid grid-2"><div><label class="label">Slots</label><input id="bc-slots" type="number" min="2" max="48" value="8" class="input tabular" /></div><div><label class="label">Time</label><input id="bc-time" value="Abhi" class="input" /></div></div>' +
+          '    </div>' +
+          '    <div class="between" style="flex-wrap:wrap;padding-top:4px;">' +
+          '      <label class="row text-xs muted" style="cursor:pointer;"><input id="bc-rules" type="checkbox" checked /> Default rules shamil karo</label>' +
+          '      <button type="submit" class="btn btn-primary">' + ICONS.send + ' Send Alert to All (' + state.data.players.length + ')</button>' +
+          '    </div>' +
+          '  </form>' +
+          '</div>';
+      }
+
+      html += '<div class="between"><h2 style="margin:0;font-size:17px;" class="bold">Live Updates &amp; Custom Rooms (' + list.length + ')</h2><button type="button" class="btn btn-secondary btn-sm" data-act="mark-read">Mark All Read</button></div>';
+
+      if (!list.length) {
+        html += '<div class="card card-pad muted" style="text-align:center;">Abhi koi alert nahi hai.</div>';
+      } else {
+        list.forEach(bc => {
+          const author = playerById(bc.authorId);
+          const joinedArr = bc.joinedIds || [];
+          const joined = joinedArr.includes(user.id);
+          const full = joinedArr.length >= bc.maxSlots;
+          const pct = Math.min(100, Math.round((joinedArr.length / Math.max(1, bc.maxSlots)) * 100));
+          html +=
+            '<article class="card">' +
+            (bc.pinned ? '<div class="fire-stripe"></div>' : '') +
+            '  <div class="card-pad stack-sm">' +
+            '    <div class="between" style="align-items:flex-start;flex-wrap:wrap;">' +
+            '      <div style="min-width:0;">' +
+            '        <div class="row-wrap"><span class="badge ' + typeCls(bc.type) + '">' + esc(bc.type) + '</span>' + (bc.pinned ? '<span class="badge">' + ICONS.pin + ' Pinned</span>' : '') + '<span class="text-xs muted">' + timeAgo(bc.createdAt) + '</span></div>' +
+            '        <h3 style="margin:6px 0 0;font-size:17px;" class="bold">' + esc(bc.title) + '</h3>' +
+            '      </div>' +
+            '      <div class="row">' +
+            '        <button type="button" class="btn btn-secondary btn-sm" data-act="copy-wa" data-id="' + bc.id + '">' + ICONS.share + ' WhatsApp Copy</button>' +
+            (user.isAdmin
+              ? '<button type="button" class="btn btn-secondary btn-icon" data-act="pin-bc" data-id="' + bc.id + '" title="Pin">' + ICONS.pin + '</button>' +
+                '<button type="button" class="btn btn-danger btn-icon" data-act="del-bc" data-id="' + bc.id + '" title="Delete">' + ICONS.trash + '</button>'
+              : '') +
+            '      </div>' +
+            '    </div>' +
+            '    <p style="margin:0;">' + esc(bc.message) + '</p>' +
+            ((bc.roomId || bc.roomPass || bc.mode)
+              ? '<div class="sub-box grid grid-4">' +
+                '  <div><div class="text-xs muted">Room ID</div><div class="row"><strong class="mono">' + esc(bc.roomId || 'TBD') + '</strong>' + (bc.roomId ? '<button type="button" class="btn btn-secondary btn-sm" style="padding:3px 6px;" data-act="copy-val" data-val="' + esc(bc.roomId) + '" data-lbl="Room ID">' + ICONS.copy + '</button>' : '') + '</div></div>' +
+                '  <div><div class="text-xs muted">Password</div><div class="row"><strong class="mono">' + esc(bc.roomPass || '—') + '</strong>' + (bc.roomPass ? '<button type="button" class="btn btn-secondary btn-sm" style="padding:3px 6px;" data-act="copy-val" data-val="' + esc(bc.roomPass) + '" data-lbl="Password">' + ICONS.copy + '</button>' : '') + '</div></div>' +
+                '  <div><div class="text-xs muted">Mode / Map</div><div class="semibold truncate">' + esc(bc.mode) + ' • ' + esc(bc.map) + '</div></div>' +
+                '  <div><div class="text-xs muted">Start Time</div><div class="bold" style="color:var(--warning);">' + esc(bc.startTime || 'Abhi') + '</div></div>' +
+                '</div>'
+              : '') +
+            (bc.rules ? '<div class="text-xs muted"><strong>Rules:</strong> ' + esc(bc.rules) + '</div>' : '') +
+            '    <div class="between" style="flex-wrap:wrap;border-top:1px solid var(--border);padding-top:10px;">' +
+            '      <div style="flex:1;min-width:200px;" class="stack-sm">' +
+            '        <div class="between text-xs"><span>Slots: <strong class="tabular">' + joinedArr.length + '/' + bc.maxSlots + '</strong></span><span class="muted">By ' + esc(author ? author.ign : 'Admin') + '</span></div>' +
+            '        <div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:' + (full ? 'var(--error)' : 'var(--success)') + ';"></div></div>' +
+            '        <div class="row-wrap">' + (joinedArr.map(id => { const jp = playerById(id); return jp ? '<span class="badge">' + esc(jp.ign) + '</span>' : ''; }).join('') || '<span class="text-xs muted">Abhi koi join nahi hua</span>') + '</div>' +
+            '      </div>' +
+            '      <button type="button" class="btn ' + (joined ? 'btn-secondary' : 'btn-primary') + '" data-act="toggle-rsvp" data-id="' + bc.id + '" ' + (!joined && full ? 'disabled' : '') + '>' + (joined ? '✓ Joined (Leave)' : full ? 'Room Full' : 'Main Aa Raha Hoon!') + '</button>' +
+            '    </div>' +
+            '  </div>' +
+            '</article>';
+        });
+      }
+      return html;
+    }
+
+    function renderPlayers(user) {
+      const q = state.searchQuery.trim().toLowerCase();
+      const list = state.data.players.filter(p => {
+        const mq = !q || (p.name + p.ign + p.uid + p.username).toLowerCase().includes(q);
+        const mr = state.roleFilter === 'All' || p.role === state.roleFilter;
+        const ms = state.statusFilter === 'All' || p.status === state.statusFilter;
+        return mq && mr && ms;
+      });
+      return (
+        '<div class="between" style="flex-wrap:wrap;">' +
+        '  <div><h2 style="margin:0;font-size:18px;" class="bold">Squad Members (' + list.length + '/' + state.data.players.length + ')</h2><div class="text-xs muted">Players add karo, UID copy karo aur stats update karo</div></div>' +
+        (user.isAdmin ? '<button type="button" class="btn btn-primary" data-act="add-player">' + ICONS.plus + ' Add Free Fire Player</button>' : '') +
+        '</div>' +
+        '<div class="card card-pad"><div class="grid grid-3">' +
+        '  <input id="p-search" class="input" value="' + esc(state.searchQuery) + '" placeholder="Search name, IGN, UID..." />' +
+        '  <select id="p-role" class="select">' + ['All', 'Rusher', 'Sniper', 'IGL', 'Support', 'All-Rounder'].map(r => '<option value="' + r + '"' + (state.roleFilter === r ? ' selected' : '') + '>' + (r === 'All' ? 'All Roles' : r) + '</option>').join('') + '</select>' +
+        '  <select id="p-status" class="select">' + ['All', 'Online', 'In Match', 'Offline'].map(s => '<option value="' + s + '"' + (state.statusFilter === s ? ' selected' : '') + '>' + (s === 'All' ? 'All Status' : s) + '</option>').join('') + '</select>' +
+        '</div></div>' +
+        '<div class="grid grid-3">' +
+        list.map(p =>
+          '<article class="card card-pad stack-sm">' +
+          '  <div class="between">' +
+          '    <div class="row" style="min-width:0;">' +
+          '      <div class="avatar">' + esc(initials(p.name)) + '</div>' +
+          '      <div style="min-width:0;"><div class="bold truncate">' + esc(p.ign) + (p.isAdmin ? ' <span class="badge badge-warning">ADMIN</span>' : '') + '</div><div class="text-xs muted truncate">' + esc(p.name) + ' • Lvl ' + (p.level || 1) + '</div></div>' +
+          '    </div>' +
+          '    <span class="badge ' + statusCls(p.status) + '">' + esc(p.status) + '</span>' +
+          '  </div>' +
+          '  <div class="row-wrap"><span class="badge ' + roleCls(p.role) + '">' + esc(p.role) + '</span><span class="badge">' + esc(p.rank) + '</span><span class="badge">' + esc(p.device) + '</span></div>' +
+          '  <div class="sub-box between"><span class="mono text-xs">UID: <strong>' + esc(p.uid) + '</strong></span><button type="button" class="btn btn-secondary btn-sm" data-act="copy-val" data-val="' + esc(p.uid) + '" data-lbl="UID">' + ICONS.copy + ' Copy</button></div>' +
+          '  <div class="grid grid-4" style="text-align:center;">' +
+          '    <div class="sub-box" style="padding:7px;"><div class="bold tabular">' + (p.booyahs || 0) + '</div><div class="text-xs muted">Win</div></div>' +
+          '    <div class="sub-box" style="padding:7px;"><div class="bold tabular">' + (p.kills || 0) + '</div><div class="text-xs muted">Kills</div></div>' +
+          '    <div class="sub-box" style="padding:7px;"><div class="bold tabular">' + calcKD(p) + '</div><div class="text-xs muted">K/D</div></div>' +
+          '    <div class="sub-box" style="padding:7px;"><div class="bold tabular">' + calcWin(p) + '</div><div class="text-xs muted">%</div></div>' +
+          '  </div>' +
+          '  <div class="between" style="border-top:1px solid var(--border);padding-top:9px;">' +
+          (user.isAdmin
+            ? '<div class="row"><button type="button" class="btn btn-secondary btn-sm" data-act="plus-booyah" data-id="' + p.id + '">+Booyah</button><button type="button" class="btn btn-secondary btn-sm" data-act="cycle-status" data-id="' + p.id + '">Status</button></div>' +
+              '<div class="row"><button type="button" class="btn btn-secondary btn-icon" data-act="edit-player" data-id="' + p.id + '">' + ICONS.edit + '</button>' + (!p.isAdmin ? '<button type="button" class="btn btn-danger btn-icon" data-act="del-player" data-id="' + p.id + '">' + ICONS.trash + '</button>' : '') + '</div>'
+            : '<span class="text-xs muted mono">@' + esc(p.username) + '</span>' + (p.id === user.id ? '<button type="button" class="btn btn-secondary btn-sm" data-act="edit-player" data-id="' + p.id + '">Edit</button>' : '')) +
+          '  </div>' +
+          '</article>'
+        ).join('') +
+        '</div>'
+      );
+    }
+
+    function renderChat(user) {
+      const pinned = state.data.chat.filter(m => m.pinned);
+      const quicks = ['Ready hoon! 🔥', '2 min ruk jao', 'Room ID bhejo', 'Main sniper lunga', 'GG Booyah! 🏆'];
+      return (
+        '<div class="card">' +
+        '  <div class="card-pad between" style="border-bottom:1px solid var(--border);">' +
+        '    <div><div class="bold text-lg">Squad Live Chat</div><div class="text-xs muted">' + (state.cloudActive ? 'Real-time cloud chat active' : 'Local chat') + '</div></div>' +
+        '  </div>' +
+        (pinned.length ? '<div style="padding:8px 16px;background:rgba(245,158,11,0.12);border-bottom:1px solid var(--border);" class="text-xs row"><span style="color:var(--warning);">' + ICONS.pin + '</span><strong>Pinned:</strong><span class="truncate">' + esc(pinned[pinned.length - 1].text) + '</span></div>' : '') +
+        '  <div id="chat-list" class="chat-list">' +
+        state.data.chat.map(m => {
+          const s = playerById(m.authorId);
+          const mine = m.authorId === user.id;
+          return (
+            '<div class="msg-row ' + (mine ? 'mine' : '') + '"><div class="msg-bubble">' +
+            '  <div class="between text-xs" style="opacity:0.85;margin-bottom:3px;"><strong>' + esc(s ? s.ign : 'Player') + (s && s.isAdmin ? ' [ADMIN]' : '') + '</strong><span>' + timeAgo(m.createdAt) + '</span></div>' +
+            '  <div style="word-break:break-word;">' + esc(m.text) + '</div>' +
+            (user.isAdmin ? '<div class="row" style="justify-content:flex-end;margin-top:4px;font-size:11px;opacity:0.85;"><button type="button" style="background:none;border:0;text-decoration:underline;" data-act="pin-chat" data-id="' + m.id + '">' + (m.pinned ? 'Unpin' : 'Pin') + '</button><button type="button" style="background:none;border:0;text-decoration:underline;" data-act="del-chat" data-id="' + m.id + '">Delete</button></div>' : '') +
+            '</div></div>'
+          );
+        }).join('') +
+        '  </div>' +
+        '  <div class="card-pad stack-sm" style="border-top:1px solid var(--border);">' +
+        '    <div class="chip-scroll">' + quicks.map(q => '<button type="button" class="btn btn-secondary btn-sm" style="flex-shrink:0;" data-act="quick-chat" data-text="' + esc(q) + '">' + esc(q) + '</button>').join('') + '</div>' +
+        '    <form id="chat-form" class="row"><input id="chat-in" class="input" required placeholder="Apna message likho..." /><button type="submit" class="btn btn-primary">' + ICONS.send + ' Send</button></form>' +
+        '  </div>' +
+        '</div>'
+      );
+    }
+
+    function renderLeaderboard(user) {
+      const sort = state.lbSort;
+      const val = p => sort === 'kills' ? (p.kills || 0) : sort === 'kd' ? parseFloat(calcKD(p)) : sort === 'win' ? (parseInt(calcWin(p), 10) || 0) : (p.booyahs || 0);
+      const ranked = [...state.data.players].sort((a, b) => val(b) - val(a));
+      const maxV = Math.max(1, ...ranked.map(val));
+      const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
+      const unit = sort === 'kills' ? 'Kills' : sort === 'kd' ? 'K/D' : sort === 'win' ? 'Win %' : 'Booyahs';
+
+      return (
+        '<div class="between" style="flex-wrap:wrap;">' +
+        '  <div><h2 style="margin:0;font-size:18px;" class="bold">Guild MVP Leaderboard</h2><div class="text-xs muted">Top Free Fire players ranking</div></div>' +
+        '  <div class="row-wrap">' + [{ id: 'booyahs', l: 'Booyahs' }, { id: 'kills', l: 'Kills' }, { id: 'kd', l: 'K/D' }, { id: 'win', l: 'Win %' }].map(o => '<button type="button" class="tab-btn ' + (sort === o.id ? 'active' : '') + '" data-act="lb-sort" data-sort="' + o.id + '">' + o.l + '</button>').join('') + '</div>' +
+        '</div>' +
+        '<div class="card card-pad stack-sm"><div class="bold">' + unit + ' Comparison</div>' +
+        ranked.map((p, i) => '<div class="bar-row"><div class="truncate semibold">' + (i + 1) + '. ' + esc(p.ign) + '</div><div class="bar-track"><div class="bar-fill" style="width:' + Math.max(4, Math.round((val(p) / maxV) * 100)) + '%;background:' + colors[i % colors.length] + ';"></div></div><div class="num bold">' + val(p) + (sort === 'win' ? '%' : '') + '</div></div>').join('') +
+        '</div>' +
+        '<div class="card table-wrap"><table><thead><tr><th>#</th><th>Player</th><th>Role</th><th class="num">Matches</th><th class="num">Booyahs</th><th class="num">Kills</th><th class="num">K/D</th><th class="num">Win%</th>' + (user.isAdmin ? '<th class="num">Quick</th>' : '') + '</tr></thead><tbody>' +
+        ranked.map((p, i) => '<tr><td class="bold tabular">' + (i + 1) + '</td><td class="semibold">' + esc(p.ign) + '</td><td><span class="badge ' + roleCls(p.role) + '">' + esc(p.role) + '</span></td><td class="num">' + (p.matches || 0) + '</td><td class="num bold" style="color:var(--warning);">' + (p.booyahs || 0) + '</td><td class="num">' + (p.kills || 0) + '</td><td class="num">' + calcKD(p) + '</td><td class="num">' + calcWin(p) + '</td>' + (user.isAdmin ? '<td class="num"><button type="button" class="btn btn-secondary btn-sm" data-act="plus-booyah" data-id="' + p.id + '">+Win</button> <button type="button" class="btn btn-secondary btn-sm" data-act="plus-kills" data-id="' + p.id + '">+5K</button></td>' : '') + '</tr>').join('') +
+        '</tbody></table></div>'
+      );
+    }
+
+    function renderTeams(user) {
+      const sel = state.selectedTeamIds.filter(id => state.data.players.some(p => p.id === id));
+      const t = state.lastTeams;
+      const avg = arr => arr.length ? (arr.reduce((s, p) => s + parseFloat(calcKD(p)), 0) / arr.length).toFixed(2) : '0.00';
+
+      return (
+        '<div class="card card-pad stack">' +
+        '  <div class="between" style="flex-wrap:wrap;">' +
+        '    <div><div class="bold text-lg">4v4 Balanced Custom Team Generator</div><div class="text-xs muted">Players select karo aur Team A vs Team B banao</div></div>' +
+        '    <div class="row-wrap"><button type="button" class="btn btn-secondary btn-sm" data-act="gen-teams" data-mode="random">Random Shuffle</button><button type="button" class="btn btn-primary btn-sm" data-act="gen-teams" data-mode="balanced">Balance by K/D</button></div>' +
+        '  </div>' +
+        '  <div class="row-wrap">' + state.data.players.map(p => '<button type="button" class="tab-btn ' + (sel.includes(p.id) ? 'active' : '') + '" data-act="tog-tp" data-id="' + p.id + '">' + esc(p.ign) + ' (' + calcKD(p) + ')</button>').join('') + '</div>' +
+        (t && t.teamA.length && t.teamB.length
+          ? '<div class="grid grid-2 grid-2-sm-1">' +
+            '  <div class="sub-box stack-sm"><div class="between"><strong style="color:var(--primary);">TEAM A</strong><span class="text-xs muted mono">Avg K/D ' + avg(t.teamA) + '</span></div>' + t.teamA.map(p => '<div class="between"><span>' + esc(p.ign) + '</span><span class="badge">' + esc(p.role) + '</span></div>').join('') + '</div>' +
+            '  <div class="sub-box stack-sm"><div class="between"><strong style="color:var(--error);">TEAM B</strong><span class="text-xs muted mono">Avg K/D ' + avg(t.teamB) + '</span></div>' + t.teamB.map(p => '<div class="between"><span>' + esc(p.ign) + '</span><span class="badge">' + esc(p.role) + '</span></div>').join('') + '</div>' +
+            '</div>' +
+            '<div class="row-wrap" style="justify-content:flex-end;"><button type="button" class="btn btn-secondary btn-sm" data-act="copy-teams">' + ICONS.copy + ' Copy Teams</button>' + (user.isAdmin ? '<button type="button" class="btn btn-primary btn-sm" data-act="post-teams">Post in Chat</button>' : '') + '</div>'
+          : '') +
+        '</div>' +
+        '<div class="card card-pad stack">' +
+        '  <div class="between"><div class="bold text-lg">Match History (' + state.data.matchHistory.length + ')</div>' + (user.isAdmin ? '<button type="button" class="btn btn-primary btn-sm" data-act="add-match">' + ICONS.plus + ' Save Result</button>' : '') + '</div>' +
+        state.data.matchHistory.map(m => '<div class="sub-box between" style="flex-wrap:wrap;"><div><div class="row-wrap"><span class="badge badge-primary">' + esc(m.mode) + '</span><span class="text-xs muted">' + esc(m.map) + ' • ' + timeAgo(m.createdAt) + '</span></div><div class="bold" style="margin-top:4px;">' + esc(m.teamA) + ' <span class="badge mono">' + esc(m.score) + '</span> ' + esc(m.teamB) + '</div></div><div class="row"><span class="badge badge-warning">🏆 ' + esc(m.winner) + ' • MVP: ' + esc(m.mvp) + '</span>' + (user.isAdmin ? '<button type="button" class="btn btn-danger btn-icon" data-act="del-match" data-id="' + m.id + '">' + ICONS.trash + '</button>' : '') + '</div></div>').join('') +
+        '</div>'
+      );
+    }
+
+    function renderToolkit(user) {
+      const r = state.data.settings.defaultRules;
+      const presets = [
+        { name: 'Low-End (2–3GB RAM)', g: 100, d: 98, x2: 92, x4: 86, s: 68, f: 80 },
+        { name: 'Mid-Range (4–6GB RAM)', g: 97, d: 93, x2: 88, x4: 82, s: 60, f: 72 },
+        { name: 'High-End (8GB+ Gaming)', g: 92, d: 86, x2: 80, x4: 75, s: 54, f: 65 },
+        { name: 'PC Emulator (800 DPI)', g: 45, d: 38, x2: 32, x4: 26, s: 22, f: 40 }
+      ];
+      return (
+        '<div class="split-grid">' +
+        '  <div class="card card-pad stack">' +
+        '    <div class="bold text-lg">Headshot Sensitivity Presets</div>' +
+        '    <div class="grid grid-2 grid-2-sm-1">' +
+        presets.map(p => {
+          const txt = p.name + '\nGeneral: ' + p.g + '\nRed Dot: ' + p.d + '\n2x: ' + p.x2 + '\n4x: ' + p.x4 + '\nSniper: ' + p.s + '\nFree Look: ' + p.f;
+          return '<div class="sub-box stack-sm"><div class="between"><strong class="text-xs">' + esc(p.name) + '</strong><button type="button" class="btn btn-secondary btn-sm" data-act="copy-val" data-val="' + esc(txt) + '" data-lbl="Sensitivity">' + ICONS.copy + '</button></div><div class="grid grid-3 text-xs tabular"><span>Gen: <b>' + p.g + '</b></span><span>Dot: <b>' + p.d + '</b></span><span>2x: <b>' + p.x2 + '</b></span><span>4x: <b>' + p.x4 + '</b></span><span>AWM: <b>' + p.s + '</b></span><span>Look: <b>' + p.f + '</b></span></div></div>';
+        }).join('') +
+        '    </div>' +
+        '  </div>' +
+        '  <div class="stack">' +
+        '    <div class="card card-pad stack-sm">' +
+        '      <div class="between"><div class="bold text-lg">Default Room Rules</div><button type="button" class="btn btn-secondary btn-sm" data-act="copy-val" data-val="' + esc(formatRules(r)) + '" data-lbl="Rules">' + ICONS.copy + ' Copy</button></div>' +
+        [['limitedAmmo', 'Limited Ammo'], ['charSkill', 'Character Skill'], ['headshotOnly', 'Headshot Only'], ['noGrenade', 'No Grenade'], ['fallDamage', 'Fall Damage'], ['gunAttributes', 'Gun Attributes']].map(([k, lbl]) => '<label class="sub-box between" style="padding:9px 12px;cursor:pointer;"><span>' + lbl + '</span><input type="checkbox" data-rule="' + k + '" ' + (r[k] ? 'checked' : '') + ' ' + (!user.isAdmin ? 'disabled' : '') + ' /></label>').join('') +
+        '    </div>' +
+        (user.isAdmin
+          ? '<div class="card card-pad stack-sm">' +
+            '  <div class="bold text-lg">Admin Settings &amp; Online Cloud</div>' +
+            '  <form id="gs-form" class="stack-sm">' +
+            '    <div><label class="label">Guild Name</label><input id="gs-name" class="input" value="' + esc(state.data.settings.guildName) + '" required /></div>' +
+            '    <div><label class="label">Guild Tag</label><input id="gs-tag" class="input mono" value="' + esc(state.data.settings.guildTag) + '" required /></div>' +
+            '    <div class="row-wrap"><button type="submit" class="btn btn-primary btn-sm">Save Guild</button><button type="button" class="btn btn-secondary btn-sm" data-act="open-cloud">' + ICONS.cloud + ' Firebase Cloud Setup</button></div>' +
+            '  </form>' +
+            '</div>'
+          : '') +
+        '  </div>' +
+        '</div>'
+      );
+    }
+
+    // ============================================================
+    // MAIN RENDER
+    // ============================================================
+    function render() {
+      const root = document.getElementById('app');
+      const user = currentUser();
+      if (!user) {
+        root.innerHTML = renderAuth();
+        bindAuth();
+        return;
+      }
+      const unread = unreadCount(user);
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+      const tabs = [
+        { id: 'feed', l: 'Updates & Rooms', b: unread || null },
+        { id: 'players', l: 'Players', b: state.data.players.length },
+        { id: 'chat', l: 'Squad Chat', b: null },
+        { id: 'lb', l: 'Leaderboard', b: null },
+        { id: 'teams', l: '4v4 Teams', b: null },
+        { id: 'tools', l: 'Pro Tools', b: null }
+      ];
+      let body = '';
+      if (state.activeTab === 'feed') body = renderFeed(user);
+      else if (state.activeTab === 'players') body = renderPlayers(user);
+      else if (state.activeTab === 'chat') body = renderChat(user);
+      else if (state.activeTab === 'lb') body = renderLeaderboard(user);
+      else if (state.activeTab === 'teams') body = renderTeams(user);
+      else body = renderToolkit(user);
+
+      root.innerHTML =
+        '<header class="header"><div class="fire-stripe"></div><div class="container">' +
+        '  <div class="header-inner">' +
+        '    <div class="row" style="min-width:0;">' +
+        '      <div class="logo-box"><img src="./black-mafia-logo.jpg" alt="Black Mafia" /></div>' +
+        '      <div style="min-width:0;">' +
+        '        <div class="row"><strong class="truncate" style="font-size:15px;">' + esc(state.data.settings.guildName) + '</strong><span class="badge hide-sm ' + (state.cloudActive ? 'badge-success' : 'badge-warning') + '"' + (user.isAdmin ? ' style="cursor:pointer;" data-act="open-cloud"' : '') + '><span class="dot ' + (state.cloudActive ? 'dot-live' : 'dot-local') + '"></span>' + (state.cloudActive ? 'LIVE' : 'LOCAL') + '</span></div>' +
+        '        <div class="text-xs muted truncate">' + esc(user.ign) + ' • ' + (user.isAdmin ? 'ADMIN' : esc(user.role)) + '</div>' +
+        '      </div>' +
+        '    </div>' +
+        '    <div class="row">' +
+        '      <button type="button" class="btn btn-secondary btn-icon" data-act="tog-theme" title="Theme">' + (isDark ? ICONS.sun : ICONS.moon) + '</button>' +
+        '      <button type="button" class="btn btn-secondary btn-icon" data-act="tog-sound" title="Sound">' + (state.soundEnabled ? ICONS.vol : ICONS.mute) + '</button>' +
+        '      <button type="button" class="btn btn-secondary btn-icon bell-wrap" data-act="open-notifs" title="Alerts">' + ICONS.bell + (unread > 0 ? '<span class="bell-count">' + unread + '</span>' : '') + '</button>' +
+        '      <button type="button" class="btn btn-secondary btn-icon" data-act="logout" title="Logout">' + ICONS.logout + '</button>' +
+        '    </div>' +
+        '  </div>' +
+        '  <nav class="tabs">' + tabs.map(t => '<button type="button" class="tab-btn ' + (state.activeTab === t.id ? 'active' : '') + '" data-act="tab" data-tab="' + t.id + '">' + t.l + (t.b !== null ? ' <span class="badge" style="font-size:10px;padding:1px 6px;">' + t.b + '</span>' : '') + '</button>').join('') + '</nav>' +
+        '</div></header>' +
+        '<main class="main-area"><div class="container stack">' + body + '</div></main>' +
+        '<footer class="footer">' + esc(state.data.settings.guildName) + ' • Created by <strong style="color:var(--fg);">Zeeshan &amp; Danyal</strong> • <a href="./index.html" style="color:var(--primary);text-decoration:none;font-weight:600;">Website</a></footer>';
+
+      bindMain(user);
+    }
+
+    // ============================================================
+    // EVENTS
+    // ============================================================
+    function bindAuth() {
+      document.querySelectorAll('[data-act="auth-mode"]').forEach(b => b.onclick = () => { state.authMode = b.dataset.mode; render(); });
+      document.querySelectorAll('[data-act="open-cloud"]').forEach(b => b.onclick = openCloudSetupModal);
+      document.querySelectorAll('[data-act="quick-login"]').forEach(b => b.onclick = () => {
+        if (state.cloudActive) return;
+        const u = playerById(b.dataset.id);
+        if (!u) return;
+        setSession(u.id);
+        state.activeTab = 'feed';
+        showToast('Welcome ' + u.ign + '!', 'success');
+        render();
+      });
+
+      const lf = document.getElementById('login-form');
+      if (lf) lf.onsubmit = async (e) => {
+        e.preventDefault();
+        const uv = document.getElementById('lu').value.trim().toLowerCase();
+        const pv = document.getElementById('lp').value;
+        const found = state.data.players.find(p => p.username.toLowerCase() === uv || p.uid === uv);
+        const err = document.getElementById('lerr');
+        if (!found || !(await verifyPass(pv, found.passHash || found.password))) {
+          err.textContent = 'Galat username/UID ya password!';
+          err.classList.remove('hidden');
+          return;
+        }
+        setSession(found.id);
+        state.activeTab = 'feed';
+        showToast('Welcome ' + found.ign + '!', 'success');
+        render();
+      };
+
+      const rf = document.getElementById('reg-form');
+      if (rf) rf.onsubmit = async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('ru').value.trim().toLowerCase();
+        const uid = document.getElementById('ruid').value.trim();
+        const pass = document.getElementById('rp').value;
+        const err = document.getElementById('rerr');
+        if (pass.length < 3) { err.textContent = 'Password min 3 chars.'; err.classList.remove('hidden'); return; }
+        if (state.data.players.some(p => p.username.toLowerCase() === username || p.uid === uid)) {
+          err.textContent = 'Username ya UID pehle se registered hai!'; err.classList.remove('hidden'); return;
+        }
+        const np = {
+          id: genId('p'), username, passHash: await hashPass(pass), isAdmin: false,
+          name: document.getElementById('rn').value.trim(), ign: document.getElementById('ri').value.trim(),
+          uid, role: document.getElementById('rr').value, device: document.getElementById('rd').value,
+          rank: 'Member', level: 1, status: 'Online', booyahs: 0, kills: 0, matches: 0, notes: '',
+          lastReadAt: new Date(Date.now() - 86400000).toISOString()
+        };
+        await dbSavePlayer(np);
+        setSession(np.id);
+        state.activeTab = 'feed';
+        showToast('Account ban gaya! Welcome ' + np.ign, 'success');
+        render();
+      };
+    }
+
+    function openPlayerForm(pid) {
+      const user = currentUser();
+      const p = pid ? playerById(pid) : null;
+      const selfOnly = p && !user.isAdmin && p.id === user.id;
+      openModal(
+        '<div class="stack">' +
+        '  <div class="between"><div class="bold text-lg">' + (p ? 'Edit ' + esc(p.ign) : 'Add Free Fire Player') + '</div><button type="button" class="btn btn-secondary btn-icon" id="m-close">' + ICONS.close + '</button></div>' +
+        '  <form id="pf" class="stack-sm">' +
+        '    <div class="grid grid-2 grid-2-sm-1">' +
+        '      <div><label class="label">Name *</label><input id="f-name" class="input" required value="' + esc(p ? p.name : '') + '" /></div>' +
+        '      <div><label class="label">FF IGN *</label><input id="f-ign" class="input" required value="' + esc(p ? p.ign : '') + '" /></div>' +
+        '      <div><label class="label">FF UID *</label><input id="f-uid" class="input mono" required value="' + esc(p ? p.uid : '') + '" /></div>' +
+        '      <div><label class="label">Username *</label><input id="f-user" class="input" required value="' + esc(p ? p.username : '') + '" ' + (p && p.isAdmin ? 'readonly' : '') + ' /></div>' +
+        '      <div><label class="label">' + (p ? 'New Password (blank = same)' : 'Password *') + '</label><input id="f-pass" class="input mono" ' + (p ? '' : 'required value="123"') + ' /></div>' +
+        '      <div><label class="label">Role</label><select id="f-role" class="select">' + ['Rusher', 'Sniper', 'IGL', 'Support', 'All-Rounder'].map(r => '<option' + (p && p.role === r ? ' selected' : '') + '>' + r + '</option>').join('') + '</select></div>' +
+        '      <div><label class="label">Device</label><select id="f-dev" class="select">' + ['Mobile (4GB)', 'Mobile (6GB)', 'Mobile (8GB)', 'PC Emulator'].map(d => '<option' + (p && p.device === d ? ' selected' : '') + '>' + d + '</option>').join('') + '</select></div>' +
+        '      <div><label class="label">Status</label><select id="f-st" class="select">' + ['Online', 'In Match', 'Offline'].map(s => '<option' + (p && p.status === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>' +
+        (!selfOnly
+          ? '<div><label class="label">Rank</label><select id="f-rk" class="select">' + ['Member', 'Elder', 'Officer', 'Leader'].map(rk => '<option' + (p && p.rank === rk ? ' selected' : '') + '>' + rk + '</option>').join('') + '</select></div>' +
+            '<div><label class="label">Level</label><input id="f-lv" type="number" class="input tabular" value="' + (p ? p.level : 50) + '" /></div>' +
+            '<div><label class="label">Matches</label><input id="f-ma" type="number" class="input tabular" value="' + (p ? p.matches : 0) + '" /></div>' +
+            '<div><label class="label">Booyahs</label><input id="f-bo" type="number" class="input tabular" value="' + (p ? p.booyahs : 0) + '" /></div>' +
+            '<div><label class="label">Kills</label><input id="f-ki" type="number" class="input tabular" value="' + (p ? p.kills : 0) + '" /></div>'
+          : '') +
+        '    </div>' +
+        '    <div class="row" style="justify-content:flex-end;margin-top:6px;"><button type="button" class="btn btn-secondary" id="m-cancel">Cancel</button><button type="submit" class="btn btn-primary">' + (p ? 'Save' : 'Add Player') + '</button></div>' +
+        '  </form>' +
+        '</div>'
+      );
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-cancel').onclick = closeModal;
+      document.getElementById('pf').onsubmit = async (e) => {
+        e.preventDefault();
+        const uname = document.getElementById('f-user').value.trim().toLowerCase();
+        if (state.data.players.some(x => x.username.toLowerCase() === uname && (!p || x.id !== p.id))) {
+          showToast('Username already exists!', 'error'); return;
+        }
+        const pwIn = document.getElementById('f-pass').value.trim();
+        const obj = Object.assign({}, p || { id: genId('p'), isAdmin: false, notes: '', lastReadAt: new Date(Date.now() - 3600000).toISOString() }, {
+          name: document.getElementById('f-name').value.trim(),
+          ign: document.getElementById('f-ign').value.trim(),
+          uid: document.getElementById('f-uid').value.trim(),
+          username: uname,
+          role: document.getElementById('f-role').value,
+          device: document.getElementById('f-dev').value,
+          status: document.getElementById('f-st').value
+        });
+        if (pwIn) obj.passHash = await hashPass(pwIn);
+        if (!selfOnly) {
+          obj.rank = document.getElementById('f-rk').value;
+          obj.level = parseInt(document.getElementById('f-lv').value, 10) || 1;
+          obj.matches = parseInt(document.getElementById('f-ma').value, 10) || 0;
+          obj.booyahs = parseInt(document.getElementById('f-bo').value, 10) || 0;
+          obj.kills = parseInt(document.getElementById('f-ki').value, 10) || 0;
+        }
+        await dbSavePlayer(obj);
+        if (!state.selectedTeamIds.includes(obj.id)) state.selectedTeamIds.push(obj.id);
+        closeModal();
+        showToast(obj.ign + ' saved!', 'success');
+        render();
+      };
+    }
+
+    function bindMain(user) {
+      document.querySelectorAll('[data-act]').forEach(el => {
+        const a = el.dataset.act;
+        el.onclick = async () => {
+          if (a === 'tab') { state.activeTab = el.dataset.tab; render(); if (state.activeTab === 'chat') { const cl = document.getElementById('chat-list'); if (cl) cl.scrollTop = cl.scrollHeight; } }
+          else if (a === 'tog-theme') {
+            const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+            render();
+          } else if (a === 'tog-sound') { state.soundEnabled = !state.soundEnabled; showToast('Sound ' + (state.soundEnabled ? 'ON' : 'OFF'), 'info'); render(); }
+          else if (a === 'logout') { setSession(null); render(); }
+          else if (a === 'open-cloud') openCloudSetupModal();
+          else if (a === 'install-pwa' && state.installPrompt) { state.installPrompt.prompt(); state.installPrompt = null; render(); }
+          else if (a === 'copy-val') copyText(el.dataset.val, el.dataset.lbl);
+          else if (a === 'copy-wa') { const bc = state.data.broadcasts.find(x => x.id === el.dataset.id); if (bc) copyText(buildWhatsAppInvite(bc), 'WhatsApp invite'); }
+          else if (a === 'mark-read') { user.lastReadAt = nowIso(); await dbSavePlayer(user); showToast('Sab read mark ho gaye!', 'success'); render(); }
+          else if (a === 'open-notifs') {
+            openModal(
+              '<div class="stack"><div class="between"><div class="bold text-lg">Alerts &amp; Push Notifications</div><button type="button" class="btn btn-secondary btn-icon" id="m-close">' + ICONS.close + '</button></div>' +
+              '<div class="row-wrap"><button type="button" class="btn btn-primary btn-sm" id="en-push">Enable Phone Notifications</button><button type="button" class="btn btn-secondary btn-sm" id="mk-rd">Mark All Read</button></div>' +
+              '<div class="stack-sm" style="max-height:300px;overflow-y:auto;">' + state.data.broadcasts.map(bc => '<div class="sub-box"><div class="between text-xs"><strong style="color:var(--primary);">' + esc(bc.type) + '</strong><span class="muted">' + timeAgo(bc.createdAt) + '</span></div><div class="bold">' + esc(bc.title) + '</div><div class="text-xs muted">' + esc(bc.message) + '</div></div>').join('') + '</div></div>'
+            );
+            document.getElementById('m-close').onclick = closeModal;
+            document.getElementById('mk-rd').onclick = async () => { user.lastReadAt = nowIso(); await dbSavePlayer(user); closeModal(); render(); };
+            document.getElementById('en-push').onclick = () => {
+              if ('Notification' in window) Notification.requestPermission().then(res => showToast('Notifications: ' + res, res === 'granted' ? 'success' : 'warning'));
+              else showToast('Browser push not supported.', 'warning');
+            };
+          } else if (a === 'tpl') {
+            const t = el.dataset.tpl;
+            const g = id => document.getElementById(id);
+            if (!g('bc-title')) return;
+            if (t === 'custom') { g('bc-title').value = '4v4 Clash Squad Custom Ready! 🔥'; g('bc-type').value = 'CUSTOM ROOM'; g('bc-msg').value = 'Sab players jaldi game mein aa jao!'; g('bc-mode').value = 'Clash Squad 4v4'; g('bc-map').value = 'Bermuda'; g('bc-slots').value = 8; g('bc-rid').value = String(Math.floor(10000000 + Math.random() * 89999999)); g('bc-pass').value = String(Math.floor(1000 + Math.random() * 8999)); }
+            if (t === 'sniper') { g('bc-title').value = '1v1 Sniper Challenge! 🎯'; g('bc-type').value = 'CUSTOM ROOM'; g('bc-msg').value = 'Double AWM one-tap showdown!'; g('bc-mode').value = '1v1 Sniper'; g('bc-map').value = 'Kalahari'; g('bc-slots').value = 2; g('bc-rid').value = String(Math.floor(10000000 + Math.random() * 89999999)); g('bc-pass').value = String(Math.floor(1000 + Math.random() * 8999)); }
+            if (t === 'rank') { g('bc-title').value = 'Rank Push Squad Needed ⚔️'; g('bc-type').value = 'URGENT'; g('bc-msg').value = 'Mic ON squad chahiye, jaldi join karo!'; g('bc-mode').value = 'Battle Royale Squad'; g('bc-slots').value = 4; g('bc-rid').value = ''; g('bc-pass').value = ''; }
+          } else if (a === 'toggle-rsvp') {
+            const bc = state.data.broadcasts.find(x => x.id === el.dataset.id);
+            if (!bc) return;
+            await dbToggleRsvp(bc, user.id);
+            playChime();
+            render();
+          } else if (a === 'pin-bc') {
+            const bc = state.data.broadcasts.find(x => x.id === el.dataset.id);
+            if (bc) { bc.pinned = !bc.pinned; await dbSaveBroadcast(bc); render(); }
+          } else if (a === 'del-bc') { await dbDeleteBroadcast(el.dataset.id); render(); }
+          else if (a === 'add-player') openPlayerForm(null);
+          else if (a === 'edit-player') openPlayerForm(el.dataset.id);
+          else if (a === 'del-player') { await dbDeletePlayer(el.dataset.id); showToast('Player removed.', 'info'); render(); }
+          else if (a === 'cycle-status') {
+            const p = playerById(el.dataset.id);
+            if (!p) return;
+            const ord = ['Online', 'In Match', 'Offline'];
+            p.status = ord[(ord.indexOf(p.status) + 1) % ord.length];
+            await dbSavePlayer(p); render();
+          } else if (a === 'plus-booyah') {
+            const p = playerById(el.dataset.id); if (!p) return;
+            p.booyahs = (p.booyahs || 0) + 1; p.matches = (p.matches || 0) + 1;
+            await dbSavePlayer(p); showToast('+1 Booyah: ' + p.ign, 'success'); render();
+          } else if (a === 'plus-kills') {
+            const p = playerById(el.dataset.id); if (!p) return;
+            p.kills = (p.kills || 0) + 5; await dbSavePlayer(p); showToast('+5 Kills: ' + p.ign, 'success'); render();
+          } else if (a === 'lb-sort') { state.lbSort = el.dataset.sort; render(); }
+          else if (a === 'quick-chat') {
+            await dbSaveChat({ id: genId('ch'), authorId: user.id, text: el.dataset.text, pinned: false, createdAt: nowIso() });
+            render();
+            const cl = document.getElementById('chat-list'); if (cl) cl.scrollTop = cl.scrollHeight;
+          } else if (a === 'pin-chat') {
+            const m = state.data.chat.find(x => x.id === el.dataset.id);
+            if (m) { m.pinned = !m.pinned; await dbSaveChat(m); render(); }
+          } else if (a === 'del-chat') { await dbDeleteChat(el.dataset.id); render(); }
+          else if (a === 'tog-tp') {
+            const id = el.dataset.id;
+            const i = state.selectedTeamIds.indexOf(id);
+            if (i >= 0) state.selectedTeamIds.splice(i, 1); else state.selectedTeamIds.push(id);
+            render();
+          } else if (a === 'gen-teams') {
+            const pool = state.data.players.filter(p => state.selectedTeamIds.includes(p.id));
+            if (pool.length < 2) { showToast('Min 2 players select karo!', 'warning'); return; }
+            const teamA = [], teamB = [];
+            if (el.dataset.mode === 'balanced') {
+              [...pool].sort((x, y) => parseFloat(calcKD(y)) - parseFloat(calcKD(x))).forEach((p, idx) => {
+                (Math.floor(idx / 2) % 2 === 0 ? (idx % 2 === 0 ? teamA : teamB) : (idx % 2 === 0 ? teamB : teamA)).push(p);
+              });
+            } else {
+              [...pool].sort(() => Math.random() - 0.5).forEach((p, idx) => (idx % 2 === 0 ? teamA : teamB).push(p));
+            }
+            state.lastTeams = { teamA, teamB }; render();
+          } else if (a === 'copy-teams' && state.lastTeams) {
+            copyText('TEAM A:\n' + state.lastTeams.teamA.map(p => '• ' + p.ign).join('\n') + '\n\nTEAM B:\n' + state.lastTeams.teamB.map(p => '• ' + p.ign).join('\n'), 'Teams');
+          } else if (a === 'post-teams' && state.lastTeams) {
+            await dbSaveChat({ id: genId('ch'), authorId: user.id, text: '⚔️ Team A: ' + state.lastTeams.teamA.map(p => p.ign).join(', ') + ' VS Team B: ' + state.lastTeams.teamB.map(p => p.ign).join(', '), pinned: true, createdAt: nowIso() });
+            state.activeTab = 'chat'; render();
+          } else if (a === 'add-match') {
+            openModal(
+              '<div class="stack"><div class="between"><div class="bold text-lg">Save Match Result</div><button type="button" class="btn btn-secondary btn-icon" id="m-close">' + ICONS.close + '</button></div>' +
+              '<form id="mf" class="stack-sm"><div class="grid grid-2">' +
+              '<div><label class="label">Mode</label><select id="mm-m" class="select"><option>Clash Squad 4v4</option><option>1v1 Sniper</option><option>Battle Royale</option></select></div>' +
+              '<div><label class="label">Map</label><select id="mm-mp" class="select"><option>Bermuda</option><option>Purgatory</option><option>Kalahari</option></select></div>' +
+              '<div><label class="label">Team A</label><input id="mm-a" class="input" value="Team A" required /></div>' +
+              '<div><label class="label">Team B</label><input id="mm-b" class="input" value="Team B" required /></div>' +
+              '<div><label class="label">Score</label><input id="mm-s" class="input mono" placeholder="7 - 4" required /></div>' +
+              '<div><label class="label">Winner</label><select id="mm-w" class="select"><option>Team A</option><option>Team B</option></select></div>' +
+              '</div><div><label class="label">MVP</label><select id="mm-mvp" class="select">' + state.data.players.map(p => '<option>' + esc(p.ign) + '</option>').join('') + '</select></div>' +
+              '<div class="row" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Save</button></div></form></div>'
+            );
+            document.getElementById('m-close').onclick = closeModal;
+            document.getElementById('mf').onsubmit = async (e) => {
+              e.preventDefault();
+              await dbSaveMatch({ id: genId('mh'), mode: document.getElementById('mm-m').value, map: document.getElementById('mm-mp').value, teamA: document.getElementById('mm-a').value.trim(), teamB: document.getElementById('mm-b').value.trim(), score: document.getElementById('mm-s').value.trim(), winner: document.getElementById('mm-w').value, mvp: document.getElementById('mm-mvp').value, createdAt: nowIso() });
+              closeModal(); showToast('Match saved!', 'success'); render();
+            };
+          } else if (a === 'del-match') { await dbDeleteMatch(el.dataset.id); render(); }
+        };
+      });
+
+      const bcf = document.getElementById('bc-form');
+      if (bcf) bcf.onsubmit = async (e) => {
+        e.preventDefault();
+        const type = document.getElementById('bc-type').value;
+        const bc = {
+          id: genId('bc'),
+          type,
+          title: document.getElementById('bc-title').value.trim(),
+          message: document.getElementById('bc-msg').value.trim(),
+          roomId: document.getElementById('bc-rid').value.trim(),
+          roomPass: document.getElementById('bc-pass').value.trim(),
+          mode: document.getElementById('bc-mode').value,
+          map: document.getElementById('bc-map').value,
+          maxSlots: parseInt(document.getElementById('bc-slots').value, 10) || 8,
+          startTime: document.getElementById('bc-time').value.trim() || 'Abhi',
+          joinedIds: [user.id],
+          authorId: user.id,
+          pinned: type === 'CUSTOM ROOM' || type === 'URGENT',
+          rules: document.getElementById('bc-rules').checked ? formatRules(state.data.settings.defaultRules) : '',
+          createdAt: nowIso()
+        };
+        await dbSaveBroadcast(bc);
+        user.lastReadAt = nowIso();
+        await dbSavePlayer(user);
+        playChime();
+        showToast('Alert sab ko bhej diya! (' + state.data.players.length + ' players)', 'success');
+        render();
+      };
+
+      const ps = document.getElementById('p-search');
+      if (ps) ps.oninput = (e) => {
+        state.searchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const next = document.getElementById('p-search');
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (err) {} }
+      };
+      const pr = document.getElementById('p-role'); if (pr) pr.onchange = (e) => { state.roleFilter = e.target.value; render(); };
+      const pst = document.getElementById('p-status'); if (pst) pst.onchange = (e) => { state.statusFilter = e.target.value; render(); };
+
+      const cf = document.getElementById('chat-form');
+      if (cf) cf.onsubmit = async (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chat-in');
+        const text = inp.value.trim();
+        if (!text) return;
+        await dbSaveChat({ id: genId('ch'), authorId: user.id, text, pinned: false, createdAt: nowIso() });
+        render();
+        const cl = document.getElementById('chat-list'); if (cl) cl.scrollTop = cl.scrollHeight;
+        const ni = document.getElementById('chat-in'); if (ni) ni.focus();
+      };
+
+      document.querySelectorAll('[data-rule]').forEach(ch => {
+        ch.onchange = async () => {
+          state.data.settings.defaultRules[ch.dataset.rule] = ch.checked;
+          await dbSetSettings(state.data.settings);
+          showToast('Rule updated!', 'info');
+        };
+      });
+
+      const gsf = document.getElementById('gs-form');
+      if (gsf) gsf.onsubmit = async (e) => {
+        e.preventDefault();
+        state.data.settings.guildName = document.getElementById('gs-name').value.trim() || 'Black Mafia';
+        state.data.settings.guildTag = document.getElementById('gs-tag').value.trim() || '#BLACK-MAFIA';
+        await dbSetSettings(state.data.settings);
+        showToast('Guild settings saved!', 'success');
+        render();
+      };
+    }
+
+    // Starting Splash Screen controller
+    (function initSplash() {
+      const splash = document.getElementById('bm-splash');
+      const skipBtn = document.getElementById('bm-skip-btn');
+      if (!splash) return;
+      let closed = false;
+      function closeSplash() {
+        if (closed) return;
+        closed = true;
+        splash.classList.add('bm-hide');
+        setTimeout(() => { try { splash.remove(); } catch (e) {} }, 600);
+      }
+      if (skipBtn) skipBtn.onclick = (e) => { e.stopPropagation(); closeSplash(); };
+      splash.onclick = closeSplash;
+      setTimeout(closeSplash, 2750);
+    })();
+
+    // PWA Register & Install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.installPrompt = e;
+      render();
+    });
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Boot
+    initCloudIfConfigured();
+  })();
+  </script>
+</body>
+</html>

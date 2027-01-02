@@ -1,18 +1,24 @@
 {
-  "name": "FF Squad Hub — Free Fire Guild & Custom Rooms",
-  "short_name": "FF Squad",
-  "description": "Free Fire guild roster, custom room broadcast alerts, RSVP slots, live squad chat, and MVP leaderboard.",
-  "start_url": "./index.html",
+  "name": "Black Mafia — Free Fire Squad App",
+  "short_name": "Black Mafia",
+  "description": "Official Black Mafia Free Fire guild app — live custom room alerts, RSVP slots, squad chat, leaderboard & 4v4 teams. Created by Zeeshan & Danyal.",
+  "start_url": "./app.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0d14",
-  "theme_color": "#ff5a1f",
+  "background_color": "#05060f",
+  "theme_color": "#00f5ff",
   "icons": [
+    {
+      "src": "./black-mafia-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
     {
       "src": "./icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

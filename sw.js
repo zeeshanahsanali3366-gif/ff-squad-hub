@@ -1,9 +1,11 @@
-const CACHE_NAME = 'ff-squad-hub-v3';
+const CACHE_NAME = 'black-mafia-neon-v5';
 const ASSETS = [
   './',
   './index.html',
+  './app.html',
   './config.js',
   './manifest.json',
+  './black-mafia-logo.jpg',
   './icon.svg'
 ];
 
@@ -35,7 +37,7 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         return res;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./app.html')))
   );
 });
 
@@ -44,7 +46,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       if (clients.length > 0) return clients[0].focus();
-      return self.clients.openWindow('./index.html');
+      return self.clients.openWindow('./app.html');
     })
   );
 });

@@ -1,9 +1,10 @@
 /**
- * FF Squad Hub — Cloud Sync Configuration (Firebase Live Connected)
+ * Black Mafia — Cloud Sync Configuration (Firebase Live Connected)
  */
 window.FF_SQUAD_CONFIG = {
-  guildName: "FF Legends PK",
-  guildTag: "#FF-PK786",
+  guildName: "Black Mafia",
+  guildTag: "#BLACK-MAFIA",
+  creators: "Zeeshan & Danyal",
   firebase: {
     apiKey: "AIzaSyDDyzPwdsPG03oQFAexyC-dXgl_p_xUxag",
     authDomain: "ff-squad-9a990.firebaseapp.com",
